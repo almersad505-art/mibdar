@@ -141,6 +141,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
  .cert{min-height:268mm;margin:0;break-after:page}
  .cert:last-child{break-after:auto}
  .pages .pg{break-before:page;border:0;margin:0;padding:0}
+ .pages .pg.nb{break-before:auto;margin-top:22px}
  .cover.full{min-height:270mm;border-radius:0}
  header,.tabs,#ed,.bar{display:none!important}
  body{background:#fff}
@@ -177,9 +178,9 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
   <div class="box">
    <h2>ابدأ من قالب</h2>
    <div class="tpl" id="tpl">
-    <button type="button" data-k="arabic" aria-pressed="false">اليوم العالمي للغة العربية<small>18 ديسمبر · قالب جاهز كامل</small></button>
-    <button type="button" data-k="winter" aria-pressed="false">مبادرة الشتاء<small>دفء الشتاء · قالب جاهز كامل</small></button>
-    <button type="button" data-k="south" aria-pressed="false">مبادرة الحد الجنوبي<small>شكراً أبطالنا · قالب جاهز كامل</small></button>
+    <button type="button" data-k="arabic" aria-pressed="false">اليوم العالمي للغة العربية<small>18 ديسمبر · مجاني</small></button>
+    <button type="button" data-k="winter" aria-pressed="false">مبادرة الشتاء<small>دفء الشتاء · مجاني</small></button>
+    <button type="button" data-k="south" aria-pressed="false">مبادرة الحد الجنوبي<small>شكراً أبطالنا · مجاني</small></button>
     <button type="button" data-k="found" aria-pressed="true" class="lkt">يوم التأسيس<small>22 فبراير · قالب جاهز كامل</small></button>
     <button type="button" data-k="ramadan" aria-pressed="false" class="lkt">مبادرة رمضان<small>رمضان يجمعنا · قالب جاهز كامل</small></button>
     <button type="button" data-k="summer" aria-pressed="false" class="lkt">مبادرة الصيف<small>صيفي مفيد · قبل الإجازة</small></button>
@@ -2734,7 +2735,7 @@ function renderPv(){
    if(s.after&&s.after.trim())b+='<p>'+sub(s.after)+'</p>';
   }
   const qs=qr(s.link);
-  return '<section class="pg"><h2><i>'+(i+1)+'</i>'+esc(s.title)+(qs?'<span class="qr">شواهد القسم'+qs+'</span>':'')+'</h2>'+b+'</section>'
+  return '<section class="pg'+(i===1||i===2?' nb':'')+'"><h2><i>'+(i+1)+'</i>'+esc(s.title)+(qs?'<span class="qr">شواهد القسم'+qs+'</span>':'')+'</h2>'+b+'</section>'
  }).join('');
  const ev=st.ev.filter(e=>e.t.trim());if(ev.length)h+='<section class="pg"><h2><i>13</i>الشواهد وربطها بالأداء الوظيفي</h2>'+(imp()?'<p><b>نسبة التحسن: '+esc(imp())+'</b> (من '+esc(g.pre)+' إلى '+esc(g.post)+')</p>':'')+'<div class="tw"><table><thead><tr><th>بند الأداء الوظيفي</th><th>جملة الشاهد</th></tr></thead><tbody>'+ev.map(e=>'<tr><td>'+esc((e.i+1)+'. '+PI[e.i])+'</td><td>'+sub(e.t)+'</td></tr>').join('')+'</tbody></table></div></section>';
  h+='<p class="lkp">باقي أقسام الخطة مع قياس الأثر وجملة الشاهد والشهادات في النسخة الكاملة من مبدار.</p>';const F=g.f;h+='<div class="sig"><div>'+(F?'المنفّذة':'المنفّذ')+'<br>'+(esc(g.teacher)||'&nbsp;')+'</div><div>'+(F?'رائدة النشاط':'رائد النشاط')+'</div><div>'+(F?'قائدة المدرسة':'قائد المدرسة')+'<br>الاعتماد والختم</div></div><p class="pf">أُعدّت بواسطة مبدار</p>';
