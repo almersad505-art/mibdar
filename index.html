@@ -162,6 +162,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
 .paper .lk{position:relative}.paper .lk .fake i{display:block;height:11px;border-radius:6px;background:#E9DDCC;margin:10px 0;filter:blur(2.5px)}.paper .lkb{position:absolute;inset:auto 0 30% 0;margin:auto;width:max-content;background:#fff;border:1.5px solid #D9BFB6;color:#8E5649;font-weight:700;border-radius:999px;padding:6px 16px;font-size:13.5px}.pick{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;line-height:1.7;cursor:pointer;font-weight:400}.pick input{width:18px!important;height:18px;min-height:0;flex:none;margin:5px 0 0;padding:0;accent-color:#B4786C}.tpl button.lkt{opacity:.6}.tpl button.lkt::after{content:' 🔒';font-size:12px}
 .peek{margin:16px 0;padding:12px;border:1.5px solid #E9DDCC;border-radius:14px;background:#FFFCF8;color:#4A2F28}.peek b{display:block;margin-bottom:8px;color:#8E5649;font-size:14px}.peek .pk{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}.peek figure{margin:0;flex:0 0 min(78%,300px);scroll-snap-align:start}.peek img{width:100%;height:auto;display:block;border:1px solid #E9DDCC;border-radius:10px;box-shadow:0 4px 14px rgba(74,47,40,.08)}.peek figcaption{font-size:12.5px;color:#8E5649;margin-top:4px;text-align:center}
 @media print{.peek{display:none!important}}
+.lockn{display:block;padding:12px 14px;border:1.5px solid #D9BFB6;border-radius:12px;background:#FBEDE8;color:#4A2F28;line-height:1.7}.lockn b{color:#8E5649}#msg{color:#8E5649;font-weight:600}
 .paper .lkm{margin:10px 0 0;color:#8E5649;font-weight:600;font-size:13.5px}.paper .lkp{margin:20px 0;padding:12px 14px;border:1.5px dashed #D9BFB6;border-radius:12px;text-align:center;color:#8E5649;font-weight:600}
 @media print{.paper .lk{display:none!important}}
 </style>
@@ -2749,9 +2750,10 @@ function renderPv(){
 }
 const all=()=>{renderEd();renderPv()};
 all();
-const tpm=$('#rs');let armed=null;
+const tpm=$('#rs');let armed=null,lockTry='';
 $('#tpl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
- if(!FREE_T.includes(k)){tpm.textContent='🔒 قالب «'+b.firstChild.textContent+'» في النسخة الكاملة. اكتب «مبدار» في تعليقات تيك توك.';return}
+ if(!FREE_T.includes(k)){lockTry=b.firstChild.textContent.trim();tpm.innerHTML='<span class="lockn"><b>🔒 قالب «'+esc(lockTry)+'» في النسخة الكاملة.</b> المجاني الحين: اللغة العربية، الشتاء، الحد الجنوبي. تبغى القالب كامل؟ اكتب «مبدار» في تعليقات تيك توك.</span>'+peekHtml();tpm.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(lockTry){lockTry='';msg('')}
  if(armed!==k){armed=k;tpm.textContent='اضغط «'+b.firstChild.textContent+'» مرة ثانية للتأكيد: يستبدل المحتوى الحالي.';return}
  armed=null;tpm.textContent='';tk=k;st=(TPLS[k]||BLANK)();st.g.pk=0;st.g.gk=[0,1,2];applyPick();save();all()});
 $('#ed').addEventListener('input',e=>{const t=e.target;
@@ -2768,7 +2770,7 @@ $('#secs').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),d
  else if(d){const[i,j]=d.dataset.del.split('-').map(Number);st.s[i].rows.splice(j,1);if(!st.s[i].rows.length)st.s[i].rows.push(st.s[i].cols.map(()=>''))}
  else return;
  const op=[...document.querySelectorAll('details.sec')].map(x=>x.open);save();renderEd();document.querySelectorAll('details.sec').forEach((x,k)=>x.open=op[k]);renderPv()});
-for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{document.body.dataset.v=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));scrollTo(0,0)});
+for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{document.body.dataset.v=b.dataset.t;if(b.dataset.t==='pv'&&lockTry){const cur=($('#tpl [aria-pressed=true]')||{}).firstChild;msg('🔒 «'+lockTry+'» في النسخة الكاملة، فالمعاينة هذي لقالبك المجاني «'+(cur?cur.textContent.trim():'')+'».')}document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));scrollTo(0,0)});
 const msg=t=>{$('#msg').textContent=t};
 const setOut=o=>{out=o;document.querySelectorAll('#out button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.o===o));renderPv()};
 $('#out').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setOut(b.dataset.o)});
