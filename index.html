@@ -195,7 +195,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
    <div class="g2">
     <div><label for="f-school">اسم المدرسة</label><input id="f-school" data-g="school"></div>
     <div><label for="f-teacher">اسم المنفّذ</label><input id="f-teacher" data-g="teacher"></div>
-    <div><label for="f-role">الصفة</label><select id="f-role" data-g="role"><option>معلم</option><option>معلمة</option><option>رائد نشاط</option><option>رائدة نشاط</option><option>وكيل المدرسة</option><option>وكيلة المدرسة</option><option>قائد المدرسة</option><option>قائدة المدرسة</option><option>مدير المدرسة</option><option>مديرة المدرسة</option></select></div>
+    <div><label for="f-role">الصفة</label><select id="f-role" data-g="role"><optgroup label="القيادة"><option>قائد المدرسة</option><option>قائدة المدرسة</option><option>مدير المدرسة</option><option>مديرة المدرسة</option><option>وكيل المدرسة</option><option>وكيلة المدرسة</option></optgroup><optgroup label="التعليم"><option>معلم</option><option>معلمة</option><option>مساعد معلم</option><option>مساعدة معلمة</option><option>رائد نشاط</option><option>رائدة نشاط</option><option>محضّر مختبر</option><option>محضّرة مختبر</option><option>أمين مصادر التعلم</option><option>أمينة مصادر التعلم</option></optgroup><optgroup label="التوجيه والصحة"><option>موجّه طلابي</option><option>موجّهة طلابية</option><option>موجّه صحي</option><option>موجّهة صحية</option></optgroup><optgroup label="الإدارة"><option>مساعد إداري</option><option>مساعدة إدارية</option><option>سكرتير</option><option>سكرتيرة</option></optgroup><option value="__o">أخرى (اكتب الصفة)</option></select><input id="f-role-o" data-g="role" placeholder="اكتب صفتك، مثل: مشرفة تربوية" aria-label="الصفة" hidden style="margin-top:6px"></div>
     <div><label for="f-region">المنطقة</label><select id="f-region" data-g="region"></select></div>
     <div><label for="f-target">الفئة المستهدفة</label><input id="f-target" data-g="target"></div>
     <div><label for="f-count">عدد المستفيدين</label><input id="f-count" data-g="count" inputmode="numeric"></div>
@@ -214,7 +214,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
    <div class="g2"><div><label for="f-pre">متوسط الاختبار القبلي</label><input id="f-pre" data-g="pre" inputmode="decimal" placeholder="مثلاً 5.2"></div><div><label for="f-post">متوسط الاختبار البعدي</label><input id="f-post" data-g="post" inputmode="decimal" placeholder="بعد التنفيذ"></div></div>
    <div id="evs"></div>
    <button type="button" class="btn add" id="evadd">+ إضافة شاهد</button>
-   <p class="hint">البنود حسب نموذج الأداء الوظيفي للمعلم في دليل الوزارة، وتأكد من النسخة المعتمدة في مدرستك.</p>
+   <p class="hint">البنود حسب نموذج الأداء الوظيفي للمعلم في دليل الوزارة، وتأكد من النسخة المعتمدة في مدرستك. إذا صفتك إدارية أو إرشادية أو صحية، اختر أقرب بند واكتب جملة الشاهد بصيغة عامة تناسب بطاقة أدائك.</p>
   </div></details>
   <details class="sec" id="cbox" hidden style="display:none"><summary><b>14</b>الشهادات</summary><div class="sb">
    <label for="c-title">عنوان الشهادة</label><input id="c-title" data-c="title">
@@ -2686,6 +2686,7 @@ const money=n=>(Math.round(n*100)/100).toLocaleString('en-US')+' ريال';
 function renderEd(){
  $('#f-region').innerHTML=REG.map(r=>'<option>'+r+'</option>').join('');
  for(const el of document.querySelectorAll('[data-g]')){const k=el.dataset.g;if(el.type==='checkbox')el.checked=!!st.g[k];else el.value=st.g[k]??''}
+ {const r=$('#f-role'),o=$('#f-role-o');if(![...r.options].some(x=>x.value===st.g.role)){r.value='__o';o.hidden=false;o.value=st.g.role||''}else o.hidden=true}
  for(const b of document.querySelectorAll('#tpl button'))b.setAttribute('aria-pressed',b.dataset.k===tk);
  for(const el of document.querySelectorAll('#cbox [data-c]'))el.value=st.c[el.dataset.c]??'';
  $('#evs').innerHTML=st.ev.map((e,j)=>'<div class="row"><button type="button" class="x" data-evdel="'+j+'" aria-label="حذف الشاهد">×</button><label for="ei'+j+'">بند الأداء</label><select id="ei'+j+'" data-ev="'+j+'" data-k="i">'+PI.map((p,k)=>'<option value="'+k+'"'+(k===e.i?' selected':'')+'>'+(k+1)+'. '+p+'</option>').join('')+'</select><label for="et'+j+'">جملة الشاهد</label><textarea id="et'+j+'" rows="3" data-ev="'+j+'" data-k="t">'+esc(e.t)+'</textarea><button type="button" class="btn add" data-sug="'+j+'">اقترح صياغة لهذا البند</button></div>').join('');
@@ -2754,6 +2755,7 @@ $('#tpl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(armed!==k){armed=k;tpm.textContent='اضغط «'+b.firstChild.textContent+'» مرة ثانية للتأكيد: يستبدل المحتوى الحالي.';return}
  armed=null;tpm.textContent='';tk=k;st=(TPLS[k]||BLANK)();st.g.pk=0;st.g.gk=[0,1,2];applyPick();save();all()});
 $('#ed').addEventListener('input',e=>{const t=e.target;
+ if(t.id==='f-role'){const o=$('#f-role-o');if(t.value==='__o'){o.hidden=false;o.value='';o.focus();return}o.hidden=true}
  if(t.dataset.c!==undefined&&t.closest('#cbox')){st.c[t.dataset.c]=t.value}
  else if(t.dataset.ev!==undefined){const e=st.ev[+t.dataset.ev];if(t.dataset.k==='i')e.i=+t.value;else e.t=t.value}
  else if(t.dataset.g){st.g[t.dataset.g]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.g==='role'&&isF(t.value)!==st.g.f){convAll(isF(t.value));applyPick();const op=[...document.querySelectorAll('details.sec')].map(x=>x.open);renderEd();document.querySelectorAll('details.sec').forEach((x,k)=>x.open=op[k]);$('#msg').textContent=st.g.f?'حوّلنا الصياغة للمؤنث.':'حوّلنا الصياغة للمذكر.'}}
