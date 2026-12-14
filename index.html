@@ -157,6 +157,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
 .wl a:focus-visible{outline:3px solid #F6B941;outline-offset:2px}
 @media (prefers-color-scheme:dark){.wl{background:#3a2a26;border-color:#4d3832;color:#f3e9e4}.wl b{color:#E8B8AC}}
 @media print{.wl{display:none!important}}
+.lockd{padding:14px 16px;border:1.5px dashed #D9BFB6;border-radius:14px;background:#FBF6F2;color:#4A2F28;margin:12px 0}.lockd b{color:#B4786C;margin-inline-end:6px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -201,14 +202,15 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
    <p class="hint">الكلمات بين القوسين مثل {المدرسة} تتبدل تلقائياً ببياناتك داخل الأقسام.</p>
   </div>
   <div id="secs"></div>
-  <details class="sec" id="evbox"><summary><b>13</b>جملة الشاهد وربطها بالأداء الوظيفي</summary><div class="sb">
+  <div class="sec lockd"><b>13–14</b> <strong>جملة الشاهد للأداء الوظيفي، وشهادات فيها نسبة التحسن، وروابط الشواهد</strong><p class="hint">متوفرة في النسخة الكاملة من مبدار. سجّل في قائمة الانتظار من الزر أعلى الصفحة.</p></div>
+  <details class="sec" id="evbox" hidden style="display:none"><summary><b>13</b>جملة الشاهد وربطها بالأداء الوظيفي</summary><div class="sb">
    <p class="hint">اختر بند الأداء الوظيفي، واضغط «اقترح صياغة» أو اكتب بنفسك. نسبة التحسن تنحسب من متوسط الاختبارين.</p>
    <div class="g2"><div><label for="f-pre">متوسط الاختبار القبلي</label><input id="f-pre" data-g="pre" inputmode="decimal" placeholder="مثلاً 5.2"></div><div><label for="f-post">متوسط الاختبار البعدي</label><input id="f-post" data-g="post" inputmode="decimal" placeholder="بعد التنفيذ"></div></div>
    <div id="evs"></div>
    <button type="button" class="btn add" id="evadd">+ إضافة شاهد</button>
    <p class="hint">البنود حسب نموذج الأداء الوظيفي للمعلم في دليل الوزارة، وتأكد من النسخة المعتمدة في مدرستك.</p>
   </div></details>
-  <details class="sec" id="cbox"><summary><b>14</b>الشهادات</summary><div class="sb">
+  <details class="sec" id="cbox" hidden style="display:none"><summary><b>14</b>الشهادات</summary><div class="sb">
    <label for="c-title">عنوان الشهادة</label><input id="c-title" data-c="title">
    <label for="c-names">أسماء المشاركين (الاسم الأول - الصف، كل اسم بسطر)</label><textarea id="c-names" rows="6" data-c="names" placeholder="سارة - الخامس"></textarea>
    <label for="c-body">نص الشهادة</label><textarea id="c-body" rows="4" data-c="body"></textarea>
@@ -217,7 +219,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
   </div></details>
  </div>
  <div id="pv">
-  <div class="bar"><span class="note">المعاينة تتحدث وأنت تكتب، وتُحفظ مسودتك على هذا الجهاز.</span><span class="seg" id="out"><button type="button" class="btn" data-o="plan" aria-pressed="true">الخطة</button><button type="button" class="btn" data-o="certs" aria-pressed="false">الشهادات</button></span><span id="msg" role="status"></span></div>
+  <div class="bar"><span class="note">المعاينة تتحدث وأنت تكتب، وتُحفظ مسودتك على هذا الجهاز.</span><span class="seg" id="out"><button type="button" class="btn" data-o="plan" aria-pressed="true">الخطة</button></span><span id="msg" role="status"></span></div>
   <article class="paper" id="paper"></article>
  </div>
 </main>
@@ -2637,7 +2639,7 @@ const ARABIC=()=>MK({th:'teal',target:'طالبات الصفوف 4–6'},
  ['أثر معرفي: نسبة تحسن موثّقة بالأرقام تصلح شاهداً لعناصر الأداء الوظيفي.','أثر قيمي: الاعتزاز بالعربية لغة القرآن والهوية.','الاستدامة: تستمر «كلمة اليوم» طوال الفصل، ويبقى ركن الخط في المدرسة.','التوسع: مسابقة قراءة على مستوى المدرسة في العام القادم.'],[4,3,9,7,2]);
 const TPLS={arabic:ARABIC,found:FOUND,blank:BLANK,ramadan:RAMADAN,winter:WINTER,summer:SUMMER,south:SOUTH};
 const PI=['أداء الواجبات الوظيفية','التفاعل مع المجتمع المهني','التفاعل مع أولياء الأمور','التنويع في استراتيجيات التدريس','تحسين نتائج المتعلمين','إعداد وتنفيذ خطة التعلم','توظيف تقنيات ووسائل التعلم المناسبة','تهيئة البيئة التعليمية','الإدارة الصفية','تحليل نتائج المتعلمين وتشخيص مستوياتهم','تنوع أساليب التقويم'];
-const SUG=['خطّطتُ لمبادرة «{الاسم}» ونفّذتها وفق خطة معتمدة من إدارة المدرسة، والتزمتُ بجدولها الزمني ({المدة}).','شاركتُ زملائي في تنفيذ مبادرة «{الاسم}» ووزّعنا الأدوار بيننا، ونقلتُ التجربة ونتائجها في لقاء مجتمع التعلم المهني.','أشركتُ أولياء الأمور في مبادرة «{الاسم}» عبر نشاط منزلي مشترك مع أبنائهم واستبانة لقياس رضاهم.','نوّعتُ استراتيجيات التعلم في مبادرة «{الاسم}» بين التعلم باللعب والقصة والتعلم التعاوني والمحاكاة.','رفعتُ متوسط أداء {الفئة} في مبادرة «{الاسم}» بنسبة {التحسن} بين الاختبار القبلي والبعدي.','أعددتُ خطة مبادرة «{الاسم}» من 12 قسماً بأهداف قابلة للقياس، ونفّذتها كما خُطط لها.','وظّفتُ التقنية في مبادرة «{الاسم}» عبر نماذج إلكترونية للاختبار القبلي والبعدي وتوثيق رقمي للأنشطة.','هيّأتُ بيئة تعلم محفّزة في مبادرة «{الاسم}» بركن تفاعلي ولوحة نقاط ومعرض لأعمال {الفئة}.','عزّزتُ السلوك الإيجابي في مبادرة «{الاسم}» بنظام نقاط ومستويات وتكريم المتميزين.','حلّلتُ نتائج الاختبار القبلي في مبادرة «{الاسم}» لتشخيص مستوى {الفئة}، وبنيتُ الأنشطة على الفجوات التي ظهرت.','نوّعتُ أساليب التقويم في مبادرة «{الاسم}» بين اختبار قبلي وبعدي وسؤال يومي وملاحظة وأعمال أدائية.'];
+const SUG=Array(11).fill('');
 const CB='تُمنح للطالب {الطالب} ({الصف}) تقديراً لمشاركته المتميزة في مبادرة «{الاسم}»، التي حققت تحسناً في نتائج المشاركين بنسبة {التحسن}.';
 const isF=r=>/ة$/.test(String(r||'').split(' ')[0]);
 const GM=[['طلاب','طالبات'],['طالب','طالبة'],['معلم','معلمة'],['رائد','رائدة'],['قائد','قائدة'],['وكيل','وكيلة'],['مدير','مديرة'],['الفائزين','الفائزات'],['المتميزين','المتميزات'],['سفراء','سفيرات'],['المنفذ','المنفذة'],['ثلاثة في','ثلاث في'],['مشاركته','مشاركتها']];
@@ -2645,7 +2647,7 @@ const conv=(t,toF)=>String(t??'').split(/(\{[^}]*\})/).map((t,k)=>{if(k%2)return
 const convAll=toF=>{const c=x=>conv(x,toF);st.g.target=c(st.g.target);for(const s of st.s){if(s.text!==undefined)s.text=c(s.text);if(s.items)s.items=s.items.map(c);if(s.after!==undefined)s.after=c(s.after);if(s.rows)s.rows=s.rows.map(r=>r.map((v,k)=>s.type==='kv'&&k===0?v:c(v)))}st.ev=st.ev.map(e=>({i:e.i,t:c(e.t)}));st.c.body=c(st.c.body);st.g.f=toF};
 let st,tk='found';
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.st&&s.st.s&&s.st.s.length===12){st=s.st;tk=s.tk||'found'}}catch(e){}
-if(!st)st=FOUND();if(!Array.isArray(st.ev))st.ev=[];if(!st.c)st.c={title:'شهادة شكر وتقدير',names:'',body:conv(CB,isF(st.g.role)),link:''};let out='plan';if(st.g.f===undefined)st.g.f=isF(st.g.role);st.g.layout=st.g.layout||'pages';if(!['teal','mint','sun','coral'].includes(st.g.th))st.g.th='teal';
+if(!st)st=FOUND();st.ev=[];if(!st.c)st.c={title:'شهادة شكر وتقدير',names:'',body:conv(CB,isF(st.g.role)),link:''};let out='plan';if(st.g.f===undefined)st.g.f=isF(st.g.role);st.g.layout=st.g.layout||'pages';if(!['teal','mint','sun','coral'].includes(st.g.th))st.g.th='teal';
 const $=q=>document.querySelector(q);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({st,tk}))}catch(e){}};
@@ -2758,8 +2760,7 @@ $('#pdf').addEventListener('click',async()=>{
  if(!dl){msg('الطباعة مقفلة داخل هذه الصفحة. افتح نسخة الملف على جهازك واضغط «حفظ PDF».');return}
  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
  const nm=(st.s[0].rows[0]||[])[1]||'خطة-مبادرة';
- const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<link rel="icon" href="favicon.ico"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(nm)+'</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><style>'+css+'body{background:#fff;padding:16px}@media print{body{padding:0}}</style></head><body><div id="pv">'+$('#paper').outerHTML+'</div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),400))<\/script></body></html>';
+ const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(nm)+'</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><style>'+css+'body{background:#fff;padding:16px}@media print{body{padding:0}}</style></head><body><div id="pv">'+$('#paper').outerHTML+'</div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),400))<\/script></body></html>';
  try{await dl.save({filename:nm.replace(/[\\/:*?"<>|]/g,'')+'.html',data:new Blob([html],{type:'text/html'})});msg('نزل الملف. افتحه وبتطلع نافذة الطباعة: اختر «حفظ بتنسيق PDF».')}catch(e){msg(e&&e.code==='declined'?'تم الإلغاء.':'ما تم التنزيل. جرّب مرة ثانية.')}
 });
 }
