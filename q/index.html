@@ -38,7 +38,7 @@ main{padding:22px 0 60px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .mut{color:var(--mut);font-size:14px}
 .note{background:light-dark(#fff6df,#3b3020);border-radius:12px;padding:10px 12px;font-size:14px}
-.qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center}
 #qr{background:#fff;padding:12px;border-radius:14px;width:180px;height:180px}#qr svg{width:100%;height:100%;display:block}
 .link{font-size:14px;direction:ltr;text-align:left;word-break:break-all;background:var(--rose2);padding:8px 10px;border-radius:10px}
 ol.qs{padding-inline-start:20px;margin:0}ol.qs li{margin:6px 0}
@@ -2496,9 +2496,10 @@ const T=()=>TPL[M?M.tpl:$('tpl').value]||TPL.found;
 const F=()=>(M?M.grp:grpSel)==='طالبات';
 const V=(m,f)=>F()?f:m;
 let grpSel='طلاب';
-function show(v){for(const x of ['load','err','setup','student','board'])$('v-'+x).hidden=x!==v;scrollTo(0,0)}
+function show(v,keep){for(const x of ['load','err','setup','student','board'])$('v-'+x).hidden=x!==v;if(!keep)scrollTo(0,0)}
 function err(t,d){$('err-t').textContent=t;$('err-d').textContent=d||'';show('err')}
 const base=()=>location.href.split('#')[0];
+const PC=n=>'\u2066'+n+'%\u2069',SG=n=>'\u2066'+(n>0?'+':'')+n+'\u2069';
 
 /* setup */
 function mine(){try{return JSON.parse(localStorage.getItem('mibdar-mine')||'[]')}catch(e){return[]}}
@@ -2512,7 +2513,7 @@ function renderSetup(){
  show('setup');
 }
 function qlist(){const t=T();$('qcount').textContent=`${t.k.length} أسئلة معرفة + ${t.a.length} عبارات اتجاه + رسالة اختيارية`;
- $('qlist').innerHTML=t.k.map(x=>`<li>${esc(x.q)}</li>`).join('')+t.a.map(x=>`<li>${esc(x)} <span class="mut">(من 1 إلى 5)</span></li>`).join('')}
+ $('qlist').innerHTML=t.k.map(x=>`<li>${esc(x.q)}</li>`).join('')+t.a.map(x=>`<li>${esc(x)} <span class="mut" style="white-space:nowrap">(من 1 إلى 5)</span></li>`).join('')}
 $('tpl').onchange=qlist;
 $('grp').onclick=e=>{const v=e.target.dataset.v;if(!v)return;grpSel=v;for(const b of $('grp').children)b.classList.toggle('on',b.dataset.v===v)};
 $('create').onclick=async()=>{
@@ -2605,29 +2606,30 @@ function renderBoard(){
  const g=M.grp;
  $('b-sub').textContent=`${t.name} · ${M.grade||''}${M.school?' · '+M.school:''}`;
  if(pairs.length){
-  $('b-kpi').innerHTML=`من ${Math.round(mp)}% إلى <b>${Math.round(mq)}%</b>`;
+  $('b-kpi').innerHTML=`من ${PC(Math.round(mp))} إلى <b>${PC(Math.round(mq))}</b>`;
   const d=Math.round(mq-mp);$('b-pill').textContent=`المعرفة ${d>=0?'ارتفعت':'نزلت'} ${Math.abs(d)} نقطة · الاتجاه من ${ap.toFixed(1)} إلى ${aq.toFixed(1)} من 5`;
-  $('b-sh').textContent=`نفّذتُ مبادرة «${M.title}» ل${g} ${M.grade||''}${M.school?' في '+M.school:''}، وقستُ أثرها باختبار قبلي وبعدي شمل ${cnt(pairs.length,g==='طالبات')}، فارتفع متوسط المعرفة من ${Math.round(mp)}% إلى ${Math.round(mq)}%، وارتفع مؤشر الاتجاه من ${ap.toFixed(1)} إلى ${aq.toFixed(1)} من 5.`;
+  $('b-sh').textContent=`نفّذتُ مبادرة «${M.title}» ل${g} ${M.grade||''}${M.school?' في '+M.school:''}، وقستُ أثرها باختبار قبلي وبعدي شمل ${cnt(pairs.length,g==='طالبات')}، فارتفع متوسط المعرفة من ${PC(Math.round(mp))} إلى ${PC(Math.round(mq))}، وارتفع مؤشر الاتجاه من ${ap.toFixed(1)} إلى ${aq.toFixed(1)} من 5.`;
   if(d<0)$('b-sh').textContent=$('b-sh').textContent.replace('فارتفع متوسط المعرفة','فتغيّر متوسط المعرفة');
  }else{
-  $('b-kpi').innerHTML=pre.length?`<b>${Math.round(avg(pre.map(sc)))}%</b> قبل`:'ما فيه إجابات للحين';
+  $('b-kpi').innerHTML=pre.length?`<b>${PC(Math.round(avg(pre.map(sc))))}</b> قبل`:'ما فيه إجابات للحين';
   $('b-pill').textContent='نسبة التحسن تطلع بعد القياس البعدي';
   $('b-sh').textContent='تنكتب تلقائياً أول ما يجاوب نفس الطلاب على القياس البعدي.';
  }
  $('b-stats').innerHTML=`<div><b>${pre.length}</b>قبلي</div><div><b>${post.length}</b>بعدي</div><div><b>${pairs.length}</b>متطابق</div>`;
  const pc=(arr,j)=>arr.length?Math.round(arr.filter(r=>r.k[j]===t.k[j].c).length/arr.length*100):0;
  const pp=pairs.map(k=>P[k]),qq=pairs.map(k=>Q[k]);
- const line=(lab,v,max,c)=>`<div class="l"><span>${lab}</span><div><i class="${c}" style="width:${v/max*100}%"></i></div><span>${max===100?v+'%':v.toFixed(1)}</span></div>`;
+ const line=(lab,v,max,c)=>`<div class="l"><span>${lab}</span><div><i class="${c}" style="width:${v/max*100}%"></i></div><span>${max===100?PC(v):v.toFixed(1)}</span></div>`;
  $('b-k').innerHTML=t.k.map((q,j)=>`<div class="r"><div class="t">${esc(q.q)}</div>${line('قبل',pc(pp.length?pp:pre,j),100,'i1')}${line('بعد',pc(qq.length?qq:post,j),100,'i2')}</div>`).join('');
  $('b-a').innerHTML=t.a.map((a,j)=>`<div class="r"><div class="t">${esc(a)}</div>${line('قبل',avg((pp.length?pp:pre).map(r=>r.a[j])),5,'i1')}${line('بعد',avg((qq.length?qq:post).map(r=>r.a[j])),5,'i2')}</div>`).join('');
  const keys=[...new Set([...Object.keys(P),...Object.keys(Q)])];
  $('b-t').innerHTML=keys.length?keys.map(k=>{const a=P[k],b=Q[k],x=a?Math.round(sc(a)):null,y=b?Math.round(sc(b)):null,d=x!=null&&y!=null?y-x:null;
-  return `<tr class="sr" data-k="${esc(k)}" style="cursor:pointer"><td>${esc((a||b).name)} <span class="mut">▾</span></td><td>${esc((a||b).cls)}</td><td>${x??'—'}${x!=null?'%':''}</td><td>${y??'—'}${y!=null?'%':''}</td><td class="${d>0?'up':d<0?'dn':''}">${d==null?(a?'ما جاوب البعدي':'ما جاوب القبلي'):(d>0?'+':'')+d}</td></tr>`}).join(''):'<tr><td colspan="5" data-l="" class="mut">ما فيه إجابات للحين.</td></tr>';
+  return `<tr class="sr" data-k="${esc(k)}" style="cursor:pointer"><td>${esc((a||b).name)} <span class="mut">▾</span></td><td>${esc((a||b).cls)}</td><td>${x!=null?PC(x):'—'}</td><td>${y!=null?PC(y):'—'}</td><td class="${d>0?'up':d<0?'dn':''}">${d==null?(a?'ما جاوب البعدي':'ما جاوب القبلي'):SG(d)}</td></tr>`}).join(''):'<tr><td colspan="5" data-l="" class="mut">ما فيه إجابات للحين.</td></tr>';
  window._PQ={P,Q,t};
  const ms=post.filter(r=>r.msg);
  $('b-m').innerHTML=ms.length?ms.map(r=>`<div class="msg ${r.ok?'':'off'}"><div>${esc(r.msg)}</div><div class="row" style="justify-content:space-between;margin-top:8px"><span class="mut">${esc(r.name)}</span><button data-id="${r.id}">${r.ok?'إخفاء':'اعتماد'}</button></div></div>`).join(''):'<p class="mut">ما فيه رسائل.</p>';
- show('board');
+ show('board',window._kb);window._kb=true;
 }
+setInterval(()=>{if(!$('v-board').hidden&&!document.hidden&&KEY)loadBoard()},30000);
 async function loadBoard(){
  try{const d=await rpc('teacher_data',{p_code:CODE,p_key:KEY});M=d.measure;RES=d.responses||[];renderBoard()}
  catch(e){err(e.message==='denied'?'الرابط السري غير صحيح':'ما قدرت أفتح اللوحة',emsg(e))}
@@ -2655,7 +2657,7 @@ $('delY').onclick=async()=>{try{await rpc('delete_measure',{p_code:CODE,p_key:KE
 /* routing: #CODE طالب، #t.CODE.KEY معلم، بدون شي = إنشاء */
 async function route(){
  const h=decodeURIComponent(location.hash.slice(1));
- M=null;
+ M=null;window._kb=false;
  if(/^t\.[A-Z0-9]{6}\.[A-Z0-9]{10}$/i.test(h)){[,CODE,KEY]=h.split('.');CODE=CODE.toUpperCase();KEY=KEY.toUpperCase();show('load');await loadBoard();return}
  if(/^[A-Z0-9]{6}$/i.test(h)){CODE=h.toUpperCase();show('load');
   try{M=await rpc('get_measure',{p_code:CODE});if(!M)return err('الرابط غير صحيح','تأكد من الرابط اللي وصلك من المعلم.');stStart();show('student')}
