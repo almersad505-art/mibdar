@@ -1,0 +1,14 @@
+name: keep-supabase-awake
+# Supabase المجاني يتوقف إذا ما انستخدم 7 أيام، فهذا يرسل طلب خفيف مرتين بالأسبوع
+on:
+  schedule:
+    - cron: '0 6 * * 1,4'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS -X POST 'https://cobszyxjjezhdgczosqw.supabase.co/rest/v1/rpc/get_measure' \
+            -H 'apikey: sb_publishable_Xa2oiHI00y_2k4bpHY3jSw_3_31O2F2' \
+            -H 'Content-Type: application/json' -d '{"p_code":"PING00"}'
