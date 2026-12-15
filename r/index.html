@@ -15,13 +15,14 @@ button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:44px;
 .s{color:#F6B941;letter-spacing:2px}.ok{background:#2f8a5b;color:#fff}
 [hidden]{display:none!important}
 </style></head><body>
-<header><b>مبدار</b> · تقييمات الموقع</header>
+<header><b>مبدار</b> · لوحة المالك</header>
 <main>
 <div class="card" id="login"><p>اكتب رمز المالك</p><input id="c" maxlength="8" autocomplete="off"><button class="pri" id="go">افتح</button><p class="mut" id="m"></p></div>
 <div id="panel" hidden>
  <div class="card"><div class="big" id="avg"></div><div class="mut" id="cnt"></div><div class="dist" id="dist"></div>
  <p class="mut">التقييمات اللي تعتمدها وفيها تعليق تظهر في الصفحة الرئيسية. والمتوسط يظهر بعد أول 5 تقييمات.</p><button id="ref">تحديث</button></div>
  <div class="card" id="list"></div>
+ <div class="card"><h3 style="margin:0 0 6px">📩 المشتركين في القوالب الجديدة</h3><p class="mut">أرقام وافق أصحابها على رسائل الواتساب. إذا أحد طلب «احذف رقمي» احذفه من هنا.</p><div id="leads"></div></div>
 </div>
 </main>
 <script>
@@ -38,8 +39,14 @@ async function load(){
  const n=R.length,avg=n?R.reduce((a,x)=>a+x.s,0)/n:0;
  $('avg').textContent=n?'⭐ '+avg.toFixed(1):'ما فيه تقييمات للحين';$('cnt').textContent=n+' تقييم';
  $('dist').innerHTML=[5,4,3,2,1].map(s=>{const c=R.filter(x=>x.s===s).length;return `<div><span>${s} ★</span><i style="width:${n?c/n*70:0}%"></i><span>${c}</span></div>`}).join('');
+ loadLeads();
  $('list').innerHTML=n?R.map(x=>`<div class="r"><div><span class="s">${'★'.repeat(x.s)}</span> <span class="mut">${x.ver==='full'?'الكاملة':'المجانية'} · ${new Date(x.t).toLocaleDateString('ar-SA-u-ca-gregory')}</span><div>${x.note?esc(x.note):'<span class="mut">بدون تعليق</span>'}</div></div>${x.note?`<button data-id="${x.id}" class="${x.ok?'ok':''}">${x.ok?'معتمد ✓':'اعتماد للعرض'}</button>`:''}</div>`).join(''):'<p class="mut">أول ما أحد يقيّم بعد حفظ الـPDF يطلع هنا.</p>';
 }
+let L=[];
+async function loadLeads(){try{L=await rpc('owner_leads',{p_code:code})}catch(e){$('leads').innerHTML='<p class="mut">ما قدرت أجيب الأرقام.</p>';return}
+ $('leads').innerHTML=L.length?'<p class="mut">'+(L.length===1?'رقم واحد':L.length===2?'رقمان':L.length<=10?L.length+' أرقام':L.length+' رقماً')+'</p>'+L.map(x=>`<div class="r"><div><a href="https://wa.me/${esc(x.p)}" target="_blank" rel="noopener" dir="ltr">+${esc(x.p)}</a> <span class="mut">· ${new Date(x.t).toLocaleDateString('ar-SA-u-ca-gregory')}</span></div><button data-del="${x.id}">حذف</button></div>`).join(''):'<p class="mut">ما فيه مشتركين للحين.</p>'}
+$('leads').onclick=async e=>{const id=e.target.dataset.del;if(!id)return;if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='متأكد؟ اضغط مرة ثانية';return}
+ try{await rpc('delete_lead',{p_code:code,p_id:+id});loadLeads()}catch(er){}};
 $('go').onclick=()=>{code=$('c').value.trim().toUpperCase();load()};
 $('ref').onclick=load;
 $('list').onclick=async e=>{const id=e.target.dataset.id;if(!id)return;const x=R.find(r=>String(r.id)===id);try{await rpc('set_rating_approved',{p_code:code,p_id:+id,p_ok:!x.ok});load()}catch(er){}};
