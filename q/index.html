@@ -2660,7 +2660,7 @@ async function route(){
  M=null;window._kb=false;
  if(/^t\.[A-Z0-9]{6}\.[A-Z0-9]{10}$/i.test(h)){[,CODE,KEY]=h.split('.');CODE=CODE.toUpperCase();KEY=KEY.toUpperCase();show('load');await loadBoard();return}
  if(/^[A-Z0-9]{6}$/i.test(h)){CODE=h.toUpperCase();show('load');
-  try{M=await rpc('get_measure',{p_code:CODE});if(!M)return err('الرابط غير صحيح','تأكد من الرابط اللي وصلك من المعلم.');stStart();show('student')}
+  try{M=await rpc('get_measure',{p_code:CODE});if(!M)return err('هذا القياس غير موجود','يمكن المعلم حذفه أو انتهت مدته، أو الرابط ناقص. اطلب الرابط من المعلم مرة ثانية.');stStart();show('student')}
   catch(e){err('ما قدرنا نفتح الاستبيان',emsg(e))}return}
  if(h)return err('الرابط غير صحيح','تأكد من الرابط اللي وصلك من المعلم.');
  renderSetup();
