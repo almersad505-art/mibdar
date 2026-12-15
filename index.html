@@ -180,7 +180,14 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
  <div class="grow"><h1>مولّد خطة المبادرة</h1><p>بيانات مدرستك، وأقسام قابلة للتعديل، وحفظ PDF مجاناً</p></div>
  <button class="btn gold" id="pdf" type="button">حفظ PDF</button>
 </header>
-<div class="wl" role="region" aria-label="قائمة الانتظار"><div class="grow"><b>النسخة المجانية</b> فيها 3 قوالب (اللغة العربية، الشتاء، الحد الجنوبي): بطاقة المبادرة، وتختار المشكلة والأهداف من 3 خيارات جاهزة. تبغى الخطة كاملة بأقسامها الـ12 مع قياس الأثر وجملة الشاهد والشهادات؟ اكتب «مبدار» في التعليقات على تيك توك.</div><a id="wl-btn" href="https://www.tiktok.com/@mibdar.sa" target="_blank" rel="noopener">تابع مبدار على تيك توك</a></div>
+<div id="mbsum" hidden style="max-width:1100px;margin:10px auto 0;padding:0 16px;font-family:inherit"><div style="background:#fff;border:1px solid #eadfd3;border-radius:16px;padding:12px 14px"><b id="mbsum-h" style="font-size:16px"></b><div id="mbsum-q" style="display:grid;gap:6px;margin-top:6px;font-size:14px;color:#6b5048"></div></div></div>
+<script>
+(function(){fetch('https://cobszyxjjezhdgczosqw.supabase.co/rest/v1/rpc/rating_summary',{method:'POST',headers:{apikey:'sb_publishable_Xa2oiHI00y_2k4bpHY3jSw_3_31O2F2','Content-Type':'application/json'},body:'{}'})
+.then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||d.n<5)return;
+ document.getElementById('mbsum-h').textContent='⭐ '+d.avg+' من 5 · '+d.n+(d.n<=10?' تقييمات':' تقييماً');
+ var q=document.getElementById('mbsum-q');(d.notes||[]).slice(0,3).forEach(function(x){var e=document.createElement('div');e.textContent='«'+x.note+'»';q.appendChild(e)});
+ document.getElementById('mbsum').hidden=false}).catch(function(){})})();
+</script><div class="wl" role="region" aria-label="قائمة الانتظار"><div class="grow"><b>النسخة المجانية</b> فيها 3 قوالب (اللغة العربية، الشتاء، الحد الجنوبي): بطاقة المبادرة، وتختار المشكلة والأهداف من 3 خيارات جاهزة. تبغى الخطة كاملة بأقسامها الـ12 مع قياس الأثر وجملة الشاهد والشهادات؟ اكتب «مبدار» في التعليقات على تيك توك.</div><a id="wl-btn" href="https://www.tiktok.com/@mibdar.sa" target="_blank" rel="noopener">تابع مبدار على تيك توك</a></div>
 <nav class="tabs"><button type="button" data-t="ed" aria-pressed="true">تعبئة الخطة</button><button type="button" data-t="pv" aria-pressed="false">معاينة المستند</button></nav>
 <main>
  <div id="ed">
@@ -3232,10 +3239,10 @@ let pdfPend=null,pdfBusy=false;
 const pdfBtn=()=>$('#pdf');
 const pdfDeliver=async()=>{const {blob,name}=pdfPend;pdfPend=null;pdfBtn().textContent='حفظ PDF';pdfBtn().classList.remove('ready');
  const f=new File([blob],name+'.pdf',{type:'application/pdf'});
- if(/iPhone|iPad|iPod|; wv\)/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});msg('تم. اختر «حفظ في الملفات» أو أرسله لنفسك بالواتساب.');return}catch(e){if(e&&e.name==='AbortError'){msg('تم الإلغاء.');return}}}
+ if(/iPhone|iPad|iPod|; wv\)/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});msg('تم. اختر «حفظ في الملفات» أو أرسله لنفسك بالواتساب.');window.mbRate&&setTimeout(window.mbRate,1800);return}catch(e){if(e&&e.name==='AbortError'){msg('تم الإلغاء.');return}}}
  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name+'.pdf';a.rel='noopener';document.body.appendChild(a);a.click();
  if(!('download' in HTMLAnchorElement.prototype))setTimeout(()=>{location.href=u},700);
- setTimeout(()=>{a.remove()},5000);msg('نزل ملف PDF.')};
+ setTimeout(()=>{a.remove()},5000);msg('نزل ملف PDF.');window.mbRate&&setTimeout(window.mbRate,1800)};
 const pdfMake=async()=>{
  const P=$('#paper');const W=794,PH=1123,PAD=46;const wm=!!P.querySelector('.wm');const th=P.dataset.th||'teal';const pagesMode=P.classList.contains('pages');
  const host=document.createElement('div');host.setAttribute('aria-hidden','true');host.style.cssText='position:fixed;left:-20000px;top:0;width:'+W+'px;z-index:-1;direction:rtl';document.body.appendChild(host);
@@ -3278,6 +3285,42 @@ $('#pdf').addEventListener('click',async()=>{
  try{await dl.save({filename:nm.replace(/[\\/:*?"<>|]/g,'')+'.html',data:new Blob([html],{type:'text/html'})});msg('نزل الملف. افتحه وبتطلع نافذة الطباعة: اختر «حفظ بتنسيق PDF».')}catch(e){msg(e&&e.code==='declined'?'تم الإلغاء.':'ما تم التنزيل. جرّب مرة ثانية.')}
 });
 }
+</script>
+<style>
+#mbr{position:fixed;inset:0;background:#4a2f2866;display:flex;align-items:flex-end;justify-content:center;z-index:9999;padding:12px}
+#mbr[hidden]{display:none}
+#mbr .bx{background:#fff;color:#4A2F28;border-radius:22px;padding:20px 18px;max-width:420px;width:100%;box-shadow:0 20px 50px #0003;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl;text-align:center}
+#mbr h3{margin:0 0 4px;font-size:20px}#mbr p{margin:0 0 12px;color:#8a6d64;font-size:14px}
+#mbr .st{display:flex;justify-content:center;gap:6px;direction:ltr;margin-bottom:10px}
+#mbr .st button{font-size:34px;line-height:1;background:none;border:0;cursor:pointer;color:#e3d6cf;min-width:44px;min-height:44px;padding:0}
+#mbr .st button.on{color:#F6B941}
+#mbr textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1.5px solid #eadfd3;border-radius:12px;padding:10px;resize:none}
+#mbr .rw{display:flex;gap:8px;margin-top:12px}
+#mbr .rw button{flex:1;font:inherit;font-weight:700;border:0;border-radius:14px;min-height:46px;cursor:pointer}
+#mbr .sd{background:#B4786C;color:#fff}#mbr .sd:disabled{opacity:.5}#mbr .lt{background:#f1e2dc;color:#4A2F28}
+</style>
+<div id="mbr" hidden role="dialog" aria-modal="true" aria-labelledby="mbr-h"><div class="bx">
+<h3 id="mbr-h">كيف كانت تجربتك مع مبدار؟</h3><p>تقييمك يساعدنا نطوّر، ويساعد غيرك يقرر.</p>
+<div class="st" id="mbr-s"></div>
+<textarea id="mbr-n" rows="2" maxlength="140" placeholder="وش أكثر شي عجبك؟ (اختياري)"></textarea>
+<div class="rw"><button class="sd" id="mbr-go" disabled>إرسال</button><button class="lt" id="mbr-x">مو الحين</button></div>
+</div></div>
+<script>
+(function(){
+ var VER='free',U='https://cobszyxjjezhdgczosqw.supabase.co/rest/v1/rpc/',K='sb_publishable_Xa2oiHI00y_2k4bpHY3jSw_3_31O2F2';
+ var box=document.getElementById('mbr'),S=document.getElementById('mbr-s'),go=document.getElementById('mbr-go'),v=0;
+ function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function p(k,x){try{localStorage.setItem(k,x)}catch(e){}}
+ for(var i=1;i<=5;i++){var b=document.createElement('button');b.type='button';b.textContent='★';b.dataset.v=i;b.setAttribute('aria-label',i+' من 5');S.appendChild(b)}
+ S.onclick=function(e){var x=e.target.dataset&&e.target.dataset.v;if(!x)return;v=+x;go.disabled=false;[].forEach.call(S.children,function(c){c.classList.toggle('on',+c.dataset.v<=v)})};
+ function close(){box.hidden=true}
+ document.getElementById('mbr-x').onclick=function(){p('mbr-later',Date.now());close()};
+ box.onclick=function(e){if(e.target===box){p('mbr-later',Date.now());close()}};
+ go.onclick=function(){if(!v)return;go.disabled=true;go.textContent='جاري الإرسال…';
+  fetch(U+'submit_rating',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({p_stars:v,p_note:document.getElementById('mbr-n').value,p_ver:VER})})
+  .then(function(r){if(!r.ok)throw 0;p('mbr-done','1');box.querySelector('.bx').innerHTML='<h3>شكراً لك 🌷</h3><p>وصل تقييمك.</p>';setTimeout(close,1600)})
+  .catch(function(){go.disabled=false;go.textContent='حاول مرة ثانية'})};
+ window.mbRate=function(){if(g('mbr-done'))return;var l=+g('mbr-later')||0;if(Date.now()-l<14*864e5)return;box.hidden=false};
+})();
 </script>
 </body>
 </html>
