@@ -37,9 +37,9 @@ main{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px;p
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .box h2{margin:0 0 10px;font-size:17px}
 .tpl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tpl button{min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:start;padding:10px 12px;font-weight:600;line-height:1.35}
+.tpl button{touch-action:manipulation;min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:start;padding:10px 12px;font-weight:600;line-height:1.35}
 .tpl button small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.tpl button[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy);background:light-dark(#f6ebe6,#3a2a26)}
+#rs .undo{border:1px solid var(--navy);background:transparent;color:inherit;border-radius:999px;padding:4px 14px;margin-inline-start:6px;font-weight:700;cursor:pointer;min-height:32px}.tpl button[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy);background:light-dark(#f6ebe6,#3a2a26)}
 label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
 input,select,textarea{width:100%;font-size:16px;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:light-dark(#fffdfa,#2a1f1c)}
 textarea{resize:vertical;min-height:44px}
@@ -3190,12 +3190,12 @@ function renderPv(){
 }
 const all=()=>{renderEd();renderPv()};
 all();
-const tpm=$('#rs');let armed=null,lockTry='';
+const tpm=$('#rs');let undoSnap=null,lockTry='';
 $('#tpl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
  if(!FREE_T.includes(k)){lockTry=b.firstChild.textContent.trim();tpm.innerHTML='<span class="lockn"><b>🔒 قالب «'+esc(lockTry)+'» في النسخة الكاملة.</b> المجاني الحين: اللغة العربية، الشتاء، الحد الجنوبي. تبغى القالب كامل؟ اكتب «مبدار» في تعليقات تيك توك.</span>'+peekHtml();tpm.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(lockTry){lockTry='';msg('')}
- if(armed!==k){armed=k;tpm.textContent='اضغط «'+b.firstChild.textContent+'» مرة ثانية للتأكيد: يستبدل المحتوى الحالي.';return}
- armed=null;tpm.textContent='';tk=k;fromTpl(k,st.g);st.g.pk=0;st.g.gk=[0,1,2];applyPick();save();all()});
+ undoSnap=JSON.stringify({st,tk});const nm=b.firstChild.textContent.trim();tk=k;fromTpl(k,st.g);st.g.pk=0;st.g.gk=[0,1,2];applyPick();save();all();tpm.innerHTML='تم تحميل قالب «'+esc(nm)+'». <button type="button" class="undo" id="undo">تراجع</button>'});
+$('#rs').addEventListener('click',e=>{if(!e.target.closest('#undo')||!undoSnap)return;const o=JSON.parse(undoSnap);undoSnap=null;st=o.st;tk=o.tk;applyPick();save();all();tpm.textContent='رجع المحتوى السابق.'});
 const regen=(f,sf,stu)=>{convAll(f,sf,stu);applyPick();const op=[...document.querySelectorAll('details.sec')].map(x=>x.open);renderEd();document.querySelectorAll('details.sec').forEach((x,k)=>x.open=op[k]);$('#msg').textContent='الصياغة الحين: '+(f?'منفّذة':'منفّذ')+' و'+(sf?'طالبات':'طلاب')+'.'};
 const roleSync=()=>{const v=String(st.g.role||'').trim();if(!v)return;const u=isStu(v);if(u!==!!st.g.stu)regen(st.g.f,st.g.sf,u)};
 $('#f-role-o').addEventListener('change',()=>{roleSync();save();renderPv()});
