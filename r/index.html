@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>مبدار · التقييمات</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F9F4EC;color:#4A2F28;font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+header{background:#B4786C;color:#fff;padding:16px}header b{font-size:22px}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid #eadfd3;border-radius:18px;padding:16px;margin-bottom:12px}
+input{width:100%;font:inherit;font-size:20px;letter-spacing:3px;text-align:center;padding:12px;border:1.5px solid #eadfd3;border-radius:12px;direction:ltr;text-transform:uppercase}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer;background:#f1e2dc;color:#4A2F28}
+.pri{background:#B4786C;color:#fff;width:100%;margin-top:10px}
+.big{font-size:40px;font-weight:700;line-height:1}.mut{color:#8a6d64;font-size:14px}
+.dist div{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}.dist i{display:block;height:12px;background:#F6B941;border-radius:6px}.dist span:first-child{width:34px}
+.r{border-top:1px solid #eadfd3;padding:10px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.s{color:#F6B941;letter-spacing:2px}.ok{background:#2f8a5b;color:#fff}
+[hidden]{display:none!important}
+</style></head><body>
+<header><b>مبدار</b> · تقييمات الموقع</header>
+<main>
+<div class="card" id="login"><p>اكتب رمز المالك</p><input id="c" maxlength="8" autocomplete="off"><button class="pri" id="go">افتح</button><p class="mut" id="m"></p></div>
+<div id="panel" hidden>
+ <div class="card"><div class="big" id="avg"></div><div class="mut" id="cnt"></div><div class="dist" id="dist"></div>
+ <p class="mut">التقييمات اللي تعتمدها وفيها تعليق تظهر في الصفحة الرئيسية. والمتوسط يظهر بعد أول 5 تقييمات.</p><button id="ref">تحديث</button></div>
+ <div class="card" id="list"></div>
+</div>
+</main>
+<script>
+{
+const U='https://cobszyxjjezhdgczosqw.supabase.co/rest/v1/rpc/',K='sb_publishable_Xa2oiHI00y_2k4bpHY3jSw_3_31O2F2';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(f,b){const r=await fetch(U+f,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()}
+let code='',R=[];
+async function load(){
+ try{R=await rpc('owner_ratings',{p_code:code})}catch(e){$('m').textContent='الرمز غير صحيح أو فيه مشكلة اتصال.';$('login').hidden=false;$('panel').hidden=true;return}
+ try{localStorage.setItem('mbr-owner',code)}catch(e){}
+ $('login').hidden=true;$('panel').hidden=false;
+ const n=R.length,avg=n?R.reduce((a,x)=>a+x.s,0)/n:0;
+ $('avg').textContent=n?'⭐ '+avg.toFixed(1):'ما فيه تقييمات للحين';$('cnt').textContent=n+' تقييم';
+ $('dist').innerHTML=[5,4,3,2,1].map(s=>{const c=R.filter(x=>x.s===s).length;return `<div><span>${s} ★</span><i style="width:${n?c/n*70:0}%"></i><span>${c}</span></div>`}).join('');
+ $('list').innerHTML=n?R.map(x=>`<div class="r"><div><span class="s">${'★'.repeat(x.s)}</span> <span class="mut">${x.ver==='full'?'الكاملة':'المجانية'} · ${new Date(x.t).toLocaleDateString('ar-SA-u-ca-gregory')}</span><div>${x.note?esc(x.note):'<span class="mut">بدون تعليق</span>'}</div></div>${x.note?`<button data-id="${x.id}" class="${x.ok?'ok':''}">${x.ok?'معتمد ✓':'اعتماد للعرض'}</button>`:''}</div>`).join(''):'<p class="mut">أول ما أحد يقيّم بعد حفظ الـPDF يطلع هنا.</p>';
+}
+$('go').onclick=()=>{code=$('c').value.trim().toUpperCase();load()};
+$('ref').onclick=load;
+$('list').onclick=async e=>{const id=e.target.dataset.id;if(!id)return;const x=R.find(r=>String(r.id)===id);try{await rpc('set_rating_approved',{p_code:code,p_id:+id,p_ok:!x.ok});load()}catch(er){}};
+try{code=localStorage.getItem('mbr-owner')||'';if(code)load()}catch(e){}
+}
+</script></body></html>
