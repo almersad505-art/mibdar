@@ -150,6 +150,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;b
    <div class="row sec"><button class="pri" id="copyS">نسخ الجملة</button><button id="copyC">نسخ الجدول (Excel)</button><button id="refresh">تحديث</button></div>
   </div>
  </div>
+ <div class="card sec" id="b-card"><h2>بطاقة الأثر</h2><p class="mut">صفحة PDF وحدة فيها النتيجة كاملة لملف الإنجاز: قبل وبعد، معامل الكسب، الإتقان، أكثر سؤال تحسّن واللي يحتاج متابعة، وجملة الشاهد. بدون أسماء الطلاب.</p><div class="row"><button class="pri" id="pdfC">حفظ بطاقة الأثر PDF</button><button id="toPlan">انقل النتيجة لخطتي</button></div><p class="mut" id="pdfM" aria-live="polite"></p></div>
  <div class="grid sec">
   <div class="card"><h2>المعرفة: نسبة الإجابات الصحيحة</h2><div class="bars" id="b-k"></div><div class="row mut"><span class="tag" style="background:#d9bdb5">قبل</span><span class="tag" style="background:var(--rose);color:#fff">بعد</span></div></div>
   <div class="card"><h2>الاتجاه والقيم (من 5)</h2><div class="bars" id="b-a"></div></div>
@@ -2828,7 +2829,7 @@ function renderBoard(){
   if(d<0)$('b-sh').textContent=$('b-sh').textContent.replace('فارتفع متوسط المعرفة','فتغيّر متوسط المعرفة');
  }else{
   $('b-kpi').innerHTML=pre.length?`<b>${PC(Math.round(avg(pre.map(sc))))}</b> قبل`:'ما فيه إجابات للحين';
-  $('b-pill').textContent='نسبة التحسن تطلع بعد القياس البعدي';
+  $('b-pill').textContent='النتيجة تطلع بعد القياس البعدي';
   $('b-sh').textContent='تنكتب تلقائياً أول ما يجاوب نفس الطلاب على القياس البعدي.';
  }
  $('b-stats').innerHTML=`<div><b>${pre.length}</b>قبلي</div><div><b>${post.length}</b>بعدي</div><div><b>${pairs.length}</b>متطابق</div>`;
@@ -2883,6 +2884,89 @@ async function route(){
 }
 $('err-r').onclick=route;
 addEventListener('hashchange',route);route();
+
+/* بطاقة الأثر */
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=v=>'<bdi dir="ltr">'+v+'</bdi>';
+let pend=null,busy=false;
+const say=t=>{$('pdfM').textContent=t};
+function stats(){
+ const t=T(),R=RES||[];if(!t||!M)return null;
+ const sc=r=>r.k.filter((x,j)=>x===t.k[j].c).length/t.k.length*100;
+ const key=r=>norm(r.name)+'|'+r.cls,P={},Q={};R.filter(r=>r.ph==='pre').forEach(r=>P[key(r)]=r);R.filter(r=>r.ph==='post').forEach(r=>Q[key(r)]=r);
+ const ks=Object.keys(P).filter(k=>Q[k]);if(!ks.length)return null;
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+ const pp=ks.map(k=>P[k]),qq=ks.map(k=>Q[k]);
+ const mp=avg(pp.map(sc)),mq=avg(qq.map(sc)),ap=avg(pp.map(r=>avg(r.a))),aq=avg(qq.map(r=>avg(r.a)));
+ const g=mp<99.5?(mq-mp)/(100-mp):null;
+ const qs=t.k.map((q,j)=>{const a=Math.round(pp.filter(r=>r.k[j]===q.c).length/pp.length*100),b=Math.round(qq.filter(r=>r.k[j]===q.c).length/qq.length*100);return{q:q.q,a,b,d:b-a}});
+ const best=qs.slice().sort((x,y)=>y.d-x.d)[0],weak=qs.slice().sort((x,y)=>x.b-y.b)[0];
+ return{t,n:ks.length,mp:Math.round(mp),mq:Math.round(mq),ap,aq,g,qs,best,weak,
+  m1:pp.filter(r=>sc(r)>=80).length,m2:qq.filter(r=>sc(r)>=80).length,att:t.a.map((a,j)=>({a,x:avg(pp.map(r=>r.a[j])),y:avg(qq.map(r=>r.a[j]))}))}}
+window.mbImpactStats=stats;
+const lvl=g=>g==null?'—':g<=0?'ما فيه كسب':g<0.3?'منخفض':g<0.7?'متوسط':'مرتفع';
+function dates(){const d=new Date();let h='',m='';
+ try{h=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){}
+ try{m=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){}
+ return [h,m].filter(Boolean).join(' · ')}
+function html(S){
+ const f=M.grp==='طالبات',d=S.mq-S.mp;
+ const cnt=n=>n===1?(f?'طالبة واحدة':'طالب واحد'):n===2?(f?'طالبتان':'طالبان'):n<=10?n+(f?' طالبات':' طلاب'):n+(f?' طالبة':' طالباً');
+ const mini=(v,c)=>`<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:9px;background:#F3E9E1;border-radius:6px"><div style="height:9px;width:${v}%;background:${c};border-radius:6px"></div></div><b style="width:40px;text-align:left">${N(v+'%')}</b></div>`;
+ const bar=(a,b)=>`<div style="display:grid;grid-template-columns:38px 1fr 46px;gap:8px;align-items:center;font-size:13px"><span>قبل</span><div style="height:10px;background:#F3E9E1;border-radius:6px"><div style="height:10px;width:${a}%;background:#D9BDB5;border-radius:6px"></div></div><b>${N(a+'%')}</b><span>بعد</span><div style="height:10px;background:#F3E9E1;border-radius:6px"><div style="height:10px;width:${b}%;background:#B4786C;border-radius:6px"></div></div><b>${N(b+'%')}</b></div>`;
+ const tile=(t,v,s)=>`<div style="background:#FFF;border:1px solid #EADFD3;border-radius:16px;padding:14px 12px;text-align:center"><div style="font-size:13px;color:#8A6D64">${t}</div><div style="font-size:30px;font-weight:700;color:#4A2F28;line-height:1.3">${v}</div><div style="font-size:12.5px;color:#8A6D64">${s}</div></div>`;
+ const gp=S.g==null?'—':N(Math.round(S.g*100)+'%');
+ return `<div style="width:794px;min-height:1123px;box-sizing:border-box;padding:34px 42px;background:#F9F4EC;color:#4A2F28;font:15px/1.7 'IBM Plex Sans Arabic',Tahoma,sans-serif;direction:rtl">
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #F6B941;padding-bottom:12px">
+  <div><div style="font:700 30px/1.3 Marhey,'IBM Plex Sans Arabic',sans-serif">بطاقة الأثر</div><div style="font-size:19px;font-weight:700">${esc(M.title)}</div>
+  <div style="color:#8A6D64">${esc([M.grp,M.grade,M.school].filter(Boolean).join(' · '))}</div></div>
+  <div style="text-align:left;color:#8A6D64;font-size:13px"><div style="font:700 20px Marhey,sans-serif;color:#B4786C">مبدار</div>${esc(dates())}</div></div>
+ <div style="margin:16px 0 4px;background:#FFF;border-radius:20px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #EADFD3">
+  <div><div style="color:#8A6D64">متوسط المعرفة (نفس الطلاب قبل وبعد)</div><div style="font-size:40px;font-weight:700;line-height:1.3">من ${N(S.mp+'%')} إلى <span style="color:#B4786C">${N(S.mq+'%')}</span></div></div>
+  <div style="background:${d>=0?'#F6B941':'#E86A5B'};color:#4A2F28;border-radius:50%;width:122px;height:122px;display:grid;place-content:center;text-align:center;flex:none"><div style="font-size:34px;font-weight:700;line-height:1.1">${N(Math.abs(d))}</div><div style="font-size:13px;font-weight:600">${d>=0?'نقطة ارتفاع':'نقطة انخفاض'}</div></div></div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0">
+  ${tile('معامل الكسب',gp,'من التحسن اللي كان متاح · '+lvl(S.g))}
+  ${tile('وصلوا للإتقان (80% فأكثر)',N(S.m1)+' ← '+N(S.m2),'من '+cnt(S.n))}
+  ${tile('مؤشر الاتجاه (من 5)',N(S.ap.toFixed(1))+' ← '+N(S.aq.toFixed(1)),'قبل ← بعد')}</div>
+ <div style="background:#FFF;border-radius:16px;padding:12px 18px;border:1px solid #EADFD3"><div style="display:grid;grid-template-columns:1fr 150px 150px;gap:10px;font-weight:700;font-size:13.5px;padding-bottom:4px;border-bottom:1px solid #EADFD3"><span>نسبة الإجابات الصحيحة لكل سؤال</span><span>قبل</span><span>بعد</span></div>
+  ${S.qs.map(q=>`<div style="display:grid;grid-template-columns:1fr 150px 150px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #F3E9E1;font-size:13.5px"><span>${esc(q.q)}</span>${mini(q.a,'#D9BDB5')}${mini(q.b,'#B4786C')}</div>`).join('')}</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0">
+  <div style="background:#FFF;border-radius:16px;padding:14px 16px;border-right:5px solid #B4786C"><div style="font-weight:700">أكثر سؤال تحسّن</div><div style="font-size:14px">${esc(S.best.q)}</div><div style="color:#8A6D64;font-size:13px">من ${N(S.best.a+'%')} إلى ${N(S.best.b+'%')}</div></div>
+  <div style="background:#FFF;border-radius:16px;padding:14px 16px;border-right:5px solid #F6B941"><div style="font-weight:700">يحتاج متابعة</div>${S.weak.b>=80?'<div style="font-size:14px">كل الأسئلة وصلت 80% فأكثر بعد المبادرة.</div>':`<div style="font-size:14px">${esc(S.weak.q)}</div><div style="color:#8A6D64;font-size:13px">${N(S.weak.b+'%')} أجابوا صح بعد المبادرة. يُقترح مراجعته في حصة متابعة قصيرة.</div>`}</div></div>
+ <div style="background:#4A2F28;color:#F9F4EC;border-radius:16px;padding:16px 18px"><div style="font-weight:700;color:#F6B941;margin-bottom:4px">جملة الشاهد</div>${esc($('b-sh').textContent)}</div>
+ <div style="margin-top:14px;font-size:12px;color:#8A6D64;line-height:1.6">طريقة الحساب: تُقارن إجابات نفس الطالب (الاسم الأول والفصل) قبل المبادرة وبعدها. معامل الكسب = (بعد − قبل) ÷ (100 − قبل)، وهو مقياس معروف في البحث التربوي (Hake). البطاقة ما فيها أسماء طلاب.</div>
+ </div>`}
+const lib=()=>window.jspdf&&window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='pdf.js';s.onload=ok;s.onerror=()=>no(new Error('lib'));document.head.appendChild(s)});
+async function make(S){
+ await lib();try{await document.fonts.ready}catch(e){}
+ const host=document.createElement('div');host.setAttribute('aria-hidden','true');host.style.cssText='position:fixed;left:-20000px;top:0;width:794px;z-index:-1';host.innerHTML=html(S);document.body.appendChild(host);
+ try{const el=host.firstElementChild;const sc=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));
+  const cv=await html2canvas(el,{scale:sc,backgroundColor:'#F9F4EC',useCORS:true,logging:false,windowWidth:794});
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4',compress:true});const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+  const pagePx=Math.floor(1123*sc);let first=true;
+  for(let y=0;y<cv.height;y+=pagePx){const h=Math.min(pagePx,cv.height-y);if(h<40&&y>0)break;
+   const pc=document.createElement('canvas');pc.width=cv.width;pc.height=pagePx;const x=pc.getContext('2d');x.fillStyle='#F9F4EC';x.fillRect(0,0,pc.width,pc.height);x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+   if(!first)doc.addPage();first=false;doc.addImage(pc.toDataURL('image/jpeg',0.88),'JPEG',0,0,pw,ph,undefined,'FAST')}
+  return {blob:doc.output('blob'),name:'Mibdar-Impact-'+CODE}}
+ finally{host.remove()}}
+async function deliver(){const {blob,name}=pend;pend=null;$('pdfC').textContent='حفظ بطاقة الأثر PDF';
+ const f=new File([blob],name+'.pdf',{type:'application/pdf'});
+ if(/iPhone|iPad|iPod|; wv\)/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});say('تم. اختر «حفظ في الملفات» أو أرسله لنفسك بالواتساب.');return}catch(e){if(e&&e.name==='AbortError'){say('تم الإلغاء.');return}}}
+ const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name+'.pdf';a.rel='noopener';document.body.appendChild(a);a.click();
+ setTimeout(()=>a.remove(),5000);say('نزل ملف PDF.')}
+$('pdfC').onclick=async()=>{if(pend){await deliver();return}if(busy)return;
+ const S=stats();if(!S){say('البطاقة تطلع بعد ما يجاوب نفس الطلاب على القياس البعدي.');return}
+ busy=true;$('pdfC').textContent='لحظة…';say('جاري تجهيز البطاقة…');
+ try{pend=await make(S);
+  if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){$('pdfC').textContent='نزّل الملف';say('الملف جاهز. اضغط «نزّل الملف».')}else await deliver()}
+ catch(e){pend=null;$('pdfC').textContent='حفظ بطاقة الأثر PDF';say('صار خطأ في تجهيز الملف. حدّث الصفحة وجرّب مرة ثانية.')}
+ finally{busy=false}};
+$('toPlan').onclick=()=>{const S=stats();if(!S){say('النتيجة تنتقل بعد ما يجاوب نفس الطلاب على القياس البعدي.');return}
+ try{localStorage.setItem('mibdar-impact',JSON.stringify({pre:S.mp,post:S.mq,title:M.title,code:CODE,at:Date.now()}));
+  say('انحفظت. افتح خطتك من نفس الجوال ونفس المتصفح، وفي قسم 13 بتلقى زر «استورد نتيجة القياس».')}catch(e){say('ما قدرت أحفظ في هذا المتصفح.')}};
+})();
 
 }
 </script>
