@@ -62,7 +62,7 @@
     free: 'إيه، المولّد المجاني فيه: خطة بالأقسام الـ12، وقوالب جاهزة، وجدول زمني بالهجري، والتكلفة، ومعاينة وطباعة. وعليه علامة مائية.\n\n' + FREE,
     diff: 'النسخة الكاملة:\n• بدون علامة مائية\n• كل القوالب\n• قياس الأثر ونسبة التحسن\n• جملة الشاهد\n• الشهادات\n• الصفحة التفاعلية برمز QR',
     prices: CFG.storeOpen
-      ? 'أسعار الإطلاق لأول شهر:\n• قالب مبادرة جاهز: 19 ريال (دفعة وحدة)\n• مبادرة كاملة: 49 ريال (دفعة وحدة)\n• ملف الشواهد: 29 ريال (دفعة وحدة للعام الدراسي)\n• الاشتراك السنوي: 59 ريال بالسنة'
+      ? 'الأسعار وتفاصيل كل منتج تلقاها في المتجر:\n' + CFG.storeUrl
       : 'المتجر يفتح قريب إن شاء الله. سجّل اهتمامك ونبلغك أول ما يفتح.\n\nوإلى ذاك الوقت ' + FREE,
     monthly: 'ما فيه اشتراك شهري. الاشتراك سنوي (12 شهر)، والباقي دفعة وحدة.',
     delivery: 'بعد الدفع يوصلك رابط ورمز تفعيل من 8 خانات. تفتح الرابط وتكتب الرمز ويفتح لك كل شي، والجهاز يتذكر الرمز بعد أول مرة.',
@@ -130,20 +130,21 @@
       '<input name="n" maxlength="30" placeholder="اسمك الأول" required autocomplete="given-name">' +
       '<input name="s" maxlength="40" placeholder="المادة أو العمل (مثل: لغتي، نشاط، وكالة)">' +
       '<select name="g"><option value="">المرحلة</option><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option><option>أكثر من مرحلة</option></select>' +
-      '<input name="p" inputmode="tel" maxlength="16" placeholder="رقم الواتساب ' + (withQ ? '(عشان نرد عليك)' : '(اختياري)') + '"' + (withQ ? ' required' : '') + '>' +
-      '<label class="c"><input type="checkbox" name="ok" required><span>أوافق إن مبدار يتواصل معي بخصوص طلبي، وأقدر أطلب حذف بياناتي بأي وقت.</span></label>' +
+      '<input name="e" type="email" inputmode="email" maxlength="100" dir="ltr" placeholder="إيميلك ' + (withQ ? '(نرد عليك عليه)' : '(اختياري)') + '"' + (withQ ? ' required' : '') + ' autocomplete="email">' +
+      '<input name="p" inputmode="tel" maxlength="16" placeholder="رقم الواتساب (اختياري)">' +
+      '<label class="c"><input type="checkbox" name="ok" required><span>أوافق إن مبدار يتواصل معي بخصوص طلبي على الإيميل أو الواتساب، وأقدر أطلب حذف بياناتي بأي وقت.</span></label>' +
       '<div class="r"><button class="ok" type="submit">إرسال</button><button class="no" type="button">رجوع</button></div>';
     if (R.stage) f.g.value = R.stage;
     f.querySelector('.no').onclick = function () { f.remove(); menu(); };
     f.onsubmit = function (e) {
       e.preventDefault();
-      var d = { p_kind: kind, p_name: f.n.value.trim(), p_subject: f.s.value.trim(), p_stage: f.g.value, p_role: R.role || '', p_need: R.need || '', p_phone: f.p.value.trim(), p_question: withQ ? f.q.value.trim() : '' };
+      var d = { p_kind: kind, p_name: f.n.value.trim(), p_subject: f.s.value.trim(), p_stage: f.g.value, p_role: R.role || '', p_need: R.need || '', p_phone: f.p.value.trim(), p_email: f.e.value.trim(), p_question: withQ ? f.q.value.trim() : '' };
       var sb = f.querySelector('.ok'); sb.disabled = true; sb.textContent = 'لحظة...';
       send(d).then(function () {
         f.remove(); say(title, 'b'); back();
       }).catch(function (err) {
         sb.disabled = false; sb.textContent = 'إرسال';
-        say(String(err && err.message || '').indexOf('bad_phone') > -1 ? 'رقم الجوال غير صحيح. اكتبه مثل 05xxxxxxxx' : 'ما انرسل، جرّب بعد شوي.');
+        var em = String(err && err.message || ''); say(em.indexOf('bad_phone') > -1 ? 'رقم الجوال غير صحيح. اكتبه مثل 05xxxxxxxx' : em.indexOf('bad_email') > -1 ? 'الإيميل غير صحيح، تأكد منه.' : 'ما انرسل، جرّب بعد شوي.');
       });
     };
     box.insertBefore(f, box.querySelector('.ft')); f.n.focus();
@@ -155,7 +156,7 @@
     }).then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t); }); return true; });
   }
   function lead() { say('سجّل بياناتك ونبلغك أول ما يفتح المتجر:'); form('وصلنا، شكراً لك. نبلغك أول ما يفتح المتجر إن شاء الله.', false, 'interest'); }
-  function human() { say('سؤالك يستاهل جواب دقيق من فريق مبدار. اكتبه هنا ونرد عليك على الواتساب بأقرب وقت:'); form('وصل سؤالك لفريق مبدار، ونرد عليك على الواتساب بأقرب وقت إن شاء الله.', true, 'question'); }
+  function human() { say('سؤالك يستاهل جواب دقيق من فريق مبدار. اكتبه هنا ونرد عليك على إيميلك بأقرب وقت:'); form('وصل سؤالك لفريق مبدار، ونرد عليك على إيميلك بأقرب وقت إن شاء الله.', true, 'question'); }
 
   var started = 0;
   function open() { box.classList.add('o'); btn.style.display = 'none'; if (!started) { started = 1; say('هلا! أنا مساعد مبدار. أجاوبك عن المنصة وأرشّح لك الأنسب.'); menu(); } }
