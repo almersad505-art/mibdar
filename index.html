@@ -212,7 +212,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
 <style>#xkit{margin:0 0 14px;padding:14px 16px;border:2px solid #F6B941;border-radius:16px;background:#FFFCF5;color:#4A2F28}#xkit b{display:block;font-size:16px;margin-bottom:4px}#xkit p{margin:0 0 10px;font-size:13.5px;line-height:1.8;color:#6b5248}#xkit button{font:inherit;font-weight:700;font-size:15px;padding:10px 18px;border:0;border-radius:999px;background:#4A2F28;color:#fff;cursor:pointer}#xkit.lk button{opacity:.55;cursor:not-allowed}</style><div id="xkit" class="lk"><b>جديد: حقيبة مطبوعات الاختبارات</b><p>أغلفة أوراق الاختبار بجدول الدرجات، ولوحات اللجان (المبنى، الدور، الصف، العدد). تعبيها مرة وحدة وتطبعها PDF.</p><button type="button" disabled>🔒 متاحة في النسخة الكاملة</button></div>
   <div class="box">
    <h2>ابدأ من قالب</h2>
-   <p id="admn" hidden style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#FFF6E3;border:1.5px solid #F6B941;color:#4A2F28;line-height:1.9;font-size:14px"><b></b> تظهر لك مبادرات الإدارة والمعلمين. الطلاب عند المساعد الإداري في الحضور والغياب والتأخر فقط (نور ومنصة مدرستي)، وقوالب الطلاب الباقية للمعلم والرائد والوكيل. (قوالب الإداري في النسخة الكاملة.)</p>
+   <p id="admn" hidden style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#FFF6E3;border:1.5px solid #F6B941;color:#4A2F28;line-height:1.9;font-size:14px"><b></b> تظهر لك مبادرات الإدارة والمعلمين. الطلاب عند المساعد الإداري في الحضور والغياب والتأخر فقط (نور ومنصة مدرستي)، وقوالب الطلاب الباقية للمعلم والرائد والوكيل. «مبادرة جديدة» مفتوحة لك هنا، وقوالب الإداري الجاهزة في النسخة الكاملة.</p>
    <div class="tpl" id="tpl">
     <button type="button" data-k="attend" aria-pressed="false" class="lkt" hidden>رصد دقيق<small>مساعد إداري · الحضور والغياب والتأخر</small></button>
     <button type="button" data-k="newstaff" aria-pressed="false" class="lkt" hidden>بداية واثقة<small>مساعد إداري · تهيئة المنضمين الجدد</small></button>
@@ -3600,7 +3600,7 @@ arabic:{p:[null,'لاحظتُ أن كثيراً من {الفئة} يقرؤون �
 winter:{p:[null,'يرتفع غياب {الفئة} في الشتاء بسبب نزلات البرد والإنفلونزا، وتضعف عادات النظافة الشخصية مثل غسل اليدين وتغطية الفم عند العطاس. لذلك تقيس المبادرة معرفتهم بعادات الوقاية باختبار قبلي، ثم تبني أنشطة عملية، وتقيس الأثر باختبار بعدي ومقارنة نسب الغياب.','تحتاج أسر كثيرة في الشتاء إلى ملابس وبطانيات، بينما تقلّ مشاركة {الفئة} في العمل التطوعي ولا يعرفون كيف يساعدون بطريقة منظمة. لذلك تقيس المبادرة معرفتهم واتجاههم نحو العطاء باختبار قبلي، ثم تنظّم حملة «كسوة الشتاء» عبر جهة خيرية معتمدة، وتقيس الأثر باختبار بعدي.'],g:[0,1,2]},
 south:{p:[null,'تقلّ عند {الفئة} معرفة معنى الانضباط والالتزام، وتظهر مخالفات مثل التأخر الصباحي وعدم احترام النظام المدرسي. والمبادرة تستلهم قيم الجندي في الحد الجنوبي (الانضباط، التضحية، الولاء) لتعزيزها في السلوك اليومي، وتقيس الأثر باختبار قبلي وبعدي ومقارنة سجل التأخر.','توجد لدى {الفئة} رغبة في التعبير عن شكرهم لأبطال الحد الجنوبي، لكن لا توجد قناة منظمة لذلك في المدرسة. لذلك تنظّم المبادرة كتابة رسائل وأعمال فنية تُسلَّم عبر إدارة المدرسة للجهة الرسمية المختصة، مع قياس قبلي وبعدي لمعرفتهم بدور القوات المسلحة.'],g:[0,1,2]}};
 const OPTS=k=>{const t=TPLS[k]();const P=PICK[k];return {p:P.p.map((x,i)=>i===0?t.s[1].text:x),g:P.g.map(i=>t.s[2].items[i])}};
-const applyPick=()=>{const o=OPTS(tk),F=st.g.f,SF=st.g.sf;st.s[1].text=conv(o.p[st.g.pk||0],F,SF);st.s[2].items=(st.g.gk||[0,1,2]).filter(i=>o.g[i]).map(i=>conv(o.g[i],F,SF))};
+const applyPick=()=>{if(!PICK[tk])return;const o=OPTS(tk),F=st.g.f,SF=st.g.sf;st.s[1].text=conv(o.p[st.g.pk||0],F,SF);st.s[2].items=(st.g.gk||[0,1,2]).filter(i=>o.g[i]).map(i=>conv(o.g[i],F,SF))};
 
 const PI=['أداء الواجبات الوظيفية','التفاعل مع المجتمع المهني','التفاعل مع أولياء الأمور','التنويع في استراتيجيات التدريس','تحسين نتائج المتعلمين','إعداد وتنفيذ خطة التعلم','توظيف تقنيات ووسائل التعلم المناسبة','تهيئة البيئة التعليمية','الإدارة الصفية','تحليل نتائج المتعلمين وتشخيص مستوياتهم','تنوع أساليب التقويم'];
 const SUG=Array(11).fill('');
@@ -3621,7 +3621,7 @@ const LB=t=>t==='المنفّذ'?(st.g.f?'المنفّذة':t):t==='عدد ال�
 const cnt=()=>{const c=st.g.count;if(!c)return '';const n=num(c),F=st.g.sf;return c+' '+(n>=3&&n<=10?(F?'مستفيدات':'مستفيدين'):(F?'مستفيدة':'مستفيد'))};
 let st,tk='arabic';
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.st&&s.st.s&&s.st.s.length===12){st=s.st;tk=s.tk||'found'}}catch(e){}
-if(!FREE_T.includes(tk)){tk='arabic';st=null}
+if(!FREE_T.includes(tk)&&!(tk==='blank'&&st&&/^(إداري|إدارية|مساعد إداري|مساعدة إدارية|سكرتير|سكرتيرة)$/.test(String(st.g.role||'').trim()))){tk='arabic';st=null}
 if(!st){fromTpl('arabic');st.g.pk=0;st.g.gk=[0,1,2];applyPick()}st.ev=[];if(!st.c)st.c={title:'شهادة شكر وتقدير',names:'',body:conv(CB,isF(st.g.role)),link:''};let out='plan';if(st.g.f===undefined)st.g.f=isF(st.g.role);if(st.g.sf===undefined)st.g.sf=st.g.f;if(st.g.stu===undefined)st.g.stu=isStu(st.g.role);st.g.layout=st.g.layout||'pages';if(!['teal','mint','sun','coral'].includes(st.g.th))st.g.th='teal';
 const $=q=>document.querySelector(q);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3653,7 +3653,7 @@ function renderEd(){
  $('#evs').innerHTML=st.ev.map((e,j)=>'<div class="row"><button type="button" class="x" data-evdel="'+j+'" aria-label="حذف الشاهد">×</button><label for="ei'+j+'">بند الأداء</label><select id="ei'+j+'" data-ev="'+j+'" data-k="i">'+PI.map((p,k)=>'<option value="'+k+'"'+(k===e.i?' selected':'')+'>'+(k+1)+'. '+p+'</option>').join('')+'</select><label for="et'+j+'">جملة الشاهد</label><textarea id="et'+j+'" rows="3" data-ev="'+j+'" data-k="t">'+esc(e.t)+'</textarea><button type="button" class="btn add" data-sug="'+j+'">اقترح صياغة لهذا البند</button></div>').join('');
  $('#secs').innerHTML=st.s.map((s,i)=>{
   let b='';
-  if(i===1||i===2){const o=OPTS(tk),F=st.g.f,SF=st.g.sf;
+  if((i===1||i===2)&&PICK[tk]){const o=OPTS(tk),F=st.g.f,SF=st.g.sf;
    b=i===1?'<p class="hint">اختر المشكلة اللي تناسب مدرستك:</p>'+o.p.map((x,k)=>'<label class="pick"><input type="radio" name="pk" data-pick="p" value="'+k+'"'+((st.g.pk||0)===k?' checked':'')+'> '+sub(conv(x,F,SF))+'</label>').join('')
    :'<p class="hint">اختر الأهداف (واحد أو أكثر):</p>'+o.g.map((x,k)=>'<label class="pick"><input type="checkbox" data-pick="g" value="'+k+'"'+((st.g.gk||[0,1,2]).includes(k)?' checked':'')+'> '+sub(conv(x,F,SF))+'</label>').join('');
    return '<details class="sec"><summary><b>'+(i+1)+'</b>'+esc(s.title)+'</summary><div class="sb">'+b+'</div></details>'}
@@ -3713,15 +3713,15 @@ all();
 const tpm=$('#rs');let undoSnap=null,lockTry='';
 (()=>{const ADM=/^(إداري|إدارية|مساعد إداري|مساعدة إدارية|سكرتير|سكرتيرة)$/,AK=['attend','newstaff','archive'],FREEP=typeof FREE_T!=='undefined';
 const isA=()=>ADM.test(String(st.g.role||'').trim());let was=isA();
-const gate=()=>{const a=isA();for(const b of document.querySelectorAll('#tpl button')){const k=b.dataset.k;b.hidden=k==='blank'?false:(AK.includes(k)!==a)}
+const gate=()=>{const a=isA();for(const b of document.querySelectorAll('#tpl button')){const k=b.dataset.k;b.hidden=k==='blank'?false:(AK.includes(k)!==a);if(FREEP&&k==='blank')b.classList.toggle('lkt',!a)}
  const n=document.getElementById('admn');if(n){n.hidden=!a;if(a)n.querySelector('b').textContent='صفتك «'+String(st.g.role).trim()+'»:'}return a};
-const onRole=()=>setTimeout(()=>{const a=gate();if(a&&!was&&!AK.includes(tk)&&tk!=='blank'&&!FREEP){const b=document.querySelector('#tpl [data-k="attend"]');if(b)b.click()}was=a},0);
+const onRole=()=>setTimeout(()=>{const a=gate();if(a&&!was&&!AK.includes(tk)&&tk!=='blank'){const b=document.querySelector('#tpl [data-k="'+(FREEP?'blank':'attend')+'"]');if(b)b.click()}was=a},0);
 document.getElementById('ed').addEventListener('input',e=>{if(e.target.id==='f-role'||e.target.id==='f-role-o'||e.target.id==='f-gen')onRole()});
 document.getElementById('f-role-o').addEventListener('change',onRole);
 document.addEventListener('click',()=>setTimeout(()=>{gate();was=isA()},0));
 gate()})();
 $('#tpl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
- if(!FREE_T.includes(k)){lockTry=b.firstChild.textContent.trim();tpm.innerHTML='<span class="lockn"><b>🔒 قالب «'+esc(lockTry)+'» في النسخة الكاملة.</b> المجاني الحين: اللغة العربية، الشتاء، الحد الجنوبي. تبغى القالب كامل؟ اكتب «مبدار» في تعليقات تيك توك.</span>'+peekHtml();tpm.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(!FREE_T.includes(k)&&!(k==='blank'&&/^(إداري|إدارية|مساعد إداري|مساعدة إدارية|سكرتير|سكرتيرة)$/.test(String(st.g.role||'').trim()))){lockTry=b.firstChild.textContent.trim();tpm.innerHTML='<span class="lockn"><b>🔒 قالب «'+esc(lockTry)+'» في النسخة الكاملة.</b> المجاني الحين: اللغة العربية، الشتاء، الحد الجنوبي. تبغى القالب كامل؟ اكتب «مبدار» في تعليقات تيك توك.</span>'+peekHtml();tpm.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(lockTry){lockTry='';msg('')}
  undoSnap=JSON.stringify({st,tk});const nm=b.firstChild.textContent.trim();tk=k;fromTpl(k,st.g);st.g.pk=0;st.g.gk=[0,1,2];applyPick();save();all();tpm.innerHTML='تم تحميل قالب «'+esc(nm)+'». <button type="button" class="undo" id="undo">تراجع</button>'});
 $('#rs').addEventListener('click',e=>{if(!e.target.closest('#undo')||!undoSnap)return;const o=JSON.parse(undoSnap);undoSnap=null;st=o.st;tk=o.tk;applyPick();save();all();tpm.textContent='رجع المحتوى السابق.'});
