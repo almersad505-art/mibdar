@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>مبدار | مولّد خطة المبادرة المجاني</title>
-<meta name="description" content="اكتب بيانات مدرستك وتطلع لك خطة مبادرة كاملة بالأقسام الـ12 جاهزة للطباعة PDF، مجاناً.">
+<meta name="description" content="اكتب بيانات مدرستك وجهّز خطة مبادرتك من قالب جاهز واحفظها PDF. جرّب النسخة المجانية، والخطة بأقسامها الـ12 في النسخة الكاملة.">
 <meta property="og:title" content="مبدار | خطة مبادرتك جاهزة بدقايق">
-<meta property="og:description" content="مولّد مجاني لخطط المبادرات المدرسية: 12 قسم، جدول زمني، قياس قبلي وبعدي، وجملة الشاهد.">
+<meta property="og:description" content="قوالب مبادرات مدرسية تعدّلها باسم مدرستك وتحفظها PDF. والنسخة الكاملة فيها 12 قسم وجدول زمني وقياس قبلي وبعدي وجملة الشاهد.">
 <meta name="claude:search" content="أداة عربية لإعداد خطة مبادرة مدرسية من 12 قسماً: بطاقة المبادرة والمشكلة والأهداف والأنشطة والجدول الزمني والتكلفة والمؤشرات. يعبّئ المعلم بيانات مدرسته ويعدّل الأقسام ويشاهد الخطة كمستند A4 جاهز للطباعة أو الحفظ PDF. فيها قالب جاهز ليوم التأسيس، بألوان تركوازية وصفراء فاتحة تحت اسم مبدار.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3688,7 +3688,8 @@ const roleTo=(v,f)=>{for(const[,L]of ROLES)for(const p of L)if(p.includes(v))ret
 const isStu=r=>/^طالبة?(\s|$)/.test(String(r||'').trim());
 const EVJ='تصلح شاهداً لعناصر الأداء الوظيفي',EVS='تصلح لملف الإنجاز';
 const NMF='سارة - الخامس\nلمى - السادس\nريم - الرابع',NMM='سعد - الخامس\nفهد - السادس\nناصر - الرابع';
-const convAll=(f,sf,stu)=>{const c=x=>{x=conv(x,f,sf);return stu?x.replace(EVJ,EVS):x.replace(EVS,EVJ)};st.g.target=conv(st.g.target,f,sf);for(const s of st.s){if(s.text!==undefined)s.text=c(s.text);if(s.items)s.items=s.items.map(c);if(s.after!==undefined)s.after=c(s.after);if(s.rows)s.rows=s.rows.map(r=>r.map((v,k)=>s.type==='kv'&&k===0?v:c(v)))}st.ev=st.ev.map(e=>({i:e.i,t:c(e.t)}));st.c.body=c(st.c.body);if(st.c.names===(sf?NMM:NMF))st.c.names=sf?NMF:NMM;if(!(st.g.mine||{}).teacher&&st.g.teacher===(f?'أحمد':'نورة'))st.g.teacher=f?'نورة':'أحمد';st.g.f=f;st.g.sf=sf;st.g.stu=stu};
+const NOG=s=>s.replace(/ - [^\n]*/g,'');for(const k of ['zad','warm']){const mk=TPLS[k];TPLS[k]=()=>{const n=mk();n.c.names=NOG(n.c.names);return n}}
+const convAll=(f,sf,stu)=>{const c=x=>{x=conv(x,f,sf);return stu?x.replace(EVJ,EVS):x.replace(EVS,EVJ)};st.g.target=conv(st.g.target,f,sf);for(const s of st.s){if(s.text!==undefined)s.text=c(s.text);if(s.items)s.items=s.items.map(c);if(s.after!==undefined)s.after=c(s.after);if(s.rows)s.rows=s.rows.map(r=>r.map((v,k)=>s.type==='kv'&&k===0?v:c(v)))}st.ev=st.ev.map(e=>({i:e.i,t:c(e.t)}));st.c.body=c(st.c.body);if(st.c.names===(sf?NMM:NMF))st.c.names=sf?NMF:NMM;else if(st.c.names===NOG(sf?NMM:NMF))st.c.names=NOG(sf?NMF:NMM);if(!(st.g.mine||{}).teacher&&st.g.teacher===(f?'أحمد':'نورة'))st.g.teacher=f?'نورة':'أحمد';st.g.f=f;st.g.sf=sf;st.g.stu=stu};
 const fromTpl=(k,old)=>{const n=(TPLS[k]||BLANK)();if(old){const m=old.mine||{};for(const x of Object.keys(m))if(x in n.g)n.g[x]=old[x];n.g.mine=m;if(m.role)n.g.f=old.f;if(old.sfSet){n.g.sf=old.sf;n.g.sfSet=true}}st=n;const f=n.g.f;convAll(f,n.g.sfSet?n.g.sf:f,isStu(n.g.role))};
 const LB=t=>t==='المنفّذ'?(st.g.f?'المنفّذة':t):t==='عدد المستفيدين'?(st.g.sf?'عدد المستفيدات':t):t;
 const cnt=()=>{const c=st.g.count;if(!c)return '';const n=num(c),F=st.g.sf;return c+' '+(n>=3&&n<=10?(F?'مستفيدات':'مستفيدين'):(F?'مستفيدة':'مستفيد'))};
