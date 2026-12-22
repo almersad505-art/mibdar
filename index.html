@@ -125,6 +125,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
 .cert .sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;width:100%;max-width:480px;margin-top:30px;font-size:13px}.cert .sg div{border-top:1px solid #bfa9a0;padding-top:6px}
 .cert .qc{position:absolute;bottom:34px;left:34px;text-align:center;font-size:10px;color:#7A625A}.cert .qc svg{width:70px;height:70px;display:block}
 .cert .lg{position:absolute;bottom:34px;right:34px;height:46px;width:auto}
+.cert{padding-bottom:104px}.cert.hq{padding-bottom:142px}
 .ol td:first-child{width:5.5em;font-weight:600;color:#8E5649;white-space:nowrap}
 @media(max-width:1000px){
  main{grid-template-columns:minmax(0,1fr)}
@@ -3688,7 +3689,7 @@ const roleTo=(v,f)=>{for(const[,L]of ROLES)for(const p of L)if(p.includes(v))ret
 const isStu=r=>/^طالبة?(\s|$)/.test(String(r||'').trim());
 const EVJ='تصلح شاهداً لعناصر الأداء الوظيفي',EVS='تصلح لملف الإنجاز';
 const NMF='سارة - الخامس\nلمى - السادس\nريم - الرابع',NMM='سعد - الخامس\nفهد - السادس\nناصر - الرابع';
-const NOG=s=>s.replace(/ - [^\n]*/g,'');for(const k of ['zad','warm']){const mk=TPLS[k];TPLS[k]=()=>{const n=mk();n.c.names=NOG(n.c.names);return n}}
+const NOG=s=>s.replace(/ - [^\n]*/g,'');for(const k of ['zad','warm','parentsin','attend','newstaff','archive']){const mk=TPLS[k];TPLS[k]=()=>{const n=mk();n.c.names=NOG(n.c.names);if(k==='parentsin')n.c.body='تُمنح {الطالب} تقديراً للجهد المتميز في مبادرة «{الاسم}» وأثرها في الشراكة مع الأسرة.';return n}}
 const convAll=(f,sf,stu)=>{const c=x=>{x=conv(x,f,sf);return stu?x.replace(EVJ,EVS):x.replace(EVS,EVJ)};st.g.target=conv(st.g.target,f,sf);for(const s of st.s){if(s.text!==undefined)s.text=c(s.text);if(s.items)s.items=s.items.map(c);if(s.after!==undefined)s.after=c(s.after);if(s.rows)s.rows=s.rows.map(r=>r.map((v,k)=>s.type==='kv'&&k===0?v:c(v)))}st.ev=st.ev.map(e=>({i:e.i,t:c(e.t)}));st.c.body=c(st.c.body);if(st.c.names===(sf?NMM:NMF))st.c.names=sf?NMF:NMM;else if(st.c.names===NOG(sf?NMM:NMF))st.c.names=NOG(sf?NMF:NMM);if(!(st.g.mine||{}).teacher&&st.g.teacher===(f?'أحمد':'نورة'))st.g.teacher=f?'نورة':'أحمد';st.g.f=f;st.g.sf=sf;st.g.stu=stu};
 const fromTpl=(k,old)=>{const n=(TPLS[k]||BLANK)();if(old){const m=old.mine||{};for(const x of Object.keys(m))if(x in n.g)n.g[x]=old[x];n.g.mine=m;if(m.role)n.g.f=old.f;if(old.sfSet){n.g.sf=old.sf;n.g.sfSet=true}}st=n;const f=n.g.f;convAll(f,n.g.sfSet?n.g.sf:f,isStu(n.g.role))};
 const LB=t=>t==='المنفّذ'?(st.g.f?'المنفّذة':t):t==='عدد المستفيدين'?(st.g.sf?'عدد المستفيدات':t):t;
@@ -3747,7 +3748,7 @@ function renderEd(){
  }).join('');
 }
 function certs(){const g=st.g,c=st.c,F=g.f,SF=g.sf;const L=c.names.split('\n').map(x=>x.trim()).filter(Boolean);const q=qr(c.link);const ipx=impD(),ip=ipx&&ipx.d>0?String(ipx.n):'';
- const one=(n,gr)=>'<div class="cert"><div class="dots">'+['#B4786C','#A8B478','#8F8A86','#CCA89C','#6C4A1E','#C9A27E'].map(x=>'<i style="background:'+x+'"></i>').join('')+'</div><div class="sch">'+(esc(g.school)||'اسم المدرسة')+'</div><h1>'+esc(c.title)+'</h1><div class="to">'+(SF?'تُهدى إلى الطالبة المتميزة':'تُهدى إلى الطالب المتميز')+'</div><div class="nm">'+(esc(n)||'الاسم')+'</div>'+(gr?'<div class="gr">'+esc(gr)+'</div>':'')+'<p class="bd">'+sub(c.body).replace(/\{الطالب\}/g,esc(n)).replace(/\{الصف\}/g,esc(gr))+'</p>'+(ip?'<div class="imp"><b>'+esc(ip)+'</b>'+esc(ipx.u)+' تحسّن</div>':'')+'<div class="sg"><div>'+(F?'المنفّذة':'المنفّذ')+'<br>'+esc(g.teacher)+'</div><div>'+(F?'قائدة المدرسة':'قائد المدرسة')+'</div></div>'+(q?'<div class="qc">'+q+'تقرير المبادرة</div>':'')+'<img class="lg" src="'+LOGO+'" alt=""></div>';
+ const one=(n,gr)=>'<div class="cert'+(q?' hq':'')+'"><div class="dots">'+['#B4786C','#A8B478','#8F8A86','#CCA89C','#6C4A1E','#C9A27E'].map(x=>'<i style="background:'+x+'"></i>').join('')+'</div><div class="sch">'+(esc(g.school)||'اسم المدرسة')+'</div><h1>'+esc(c.title)+'</h1><div class="to">'+(/للطالب/.test(c.body)?(SF?'تُهدى إلى الطالبة المتميزة':'تُهدى إلى الطالب المتميز'):'تُهدى إلى')+'</div><div class="nm">'+(esc(n)||'الاسم')+'</div>'+(gr?'<div class="gr">'+esc(gr)+'</div>':'')+'<p class="bd">'+sub(gr?c.body:c.body.replace(/ ?\(\{الصف\}\)/g,'')).replace(/\{الطالب\}/g,esc(n)).replace(/\{الصف\}/g,esc(gr))+'</p>'+(ip?'<div class="imp"><b>'+esc(ip)+'</b>'+esc(ipx.u)+' تحسّن</div>':'')+'<div class="sg"><div>'+(F?'المنفّذة':'المنفّذ')+'<br>'+esc(g.teacher)+'</div><div>'+(F?'قائدة المدرسة':'قائد المدرسة')+'</div></div>'+(q?'<div class="qc">'+q+'تقرير المبادرة</div>':'')+'<img class="lg" src="'+LOGO+'" alt=""></div>';
  return (true?'<div class="wm"></div>':'')+(L.length?L.map(x=>{const[a,...b]=x.split(/\s*[-–]\s*/);return one(a,b.join(' - '))}).join(''):one('',''))}
 function renderPv(){
  const g=st.g,S=st.s,card=S[0];
