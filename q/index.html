@@ -97,7 +97,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;b
 <section id="v-setup" hidden>
  <div class="card" style="max-width:640px;margin:auto">
   <h2>أنشئ قياس جديد لمبادرتك</h2>
-  <label for="lic">رمز النسخة الكاملة</label><input id="lic" maxlength="8" autocomplete="off" dir="ltr" placeholder="مثال: AB12CD34" style="text-transform:uppercase;letter-spacing:2px">
+  <label for="lic">رمز النسخة الكاملة</label><input id="lic" maxlength="10" autocomplete="off" dir="ltr" placeholder="مثال: AB23CD45EF" style="text-transform:uppercase;letter-spacing:2px">
   <p class="mut" style="margin:4px 0 0">قياس الأثر من مزايا النسخة الكاملة. اكتب الرمز اللي وصلك مع طلبك.</p>
   <label for="tpl">المبادرة</label><select id="tpl"></select>
   <label for="school">اسم المدرسة (اختياري)</label><input id="school" maxlength="80" placeholder="مثال: ابتدائية الريادة">
@@ -106,7 +106,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;b
    <div style="flex:1"><label>الفئة</label><div class="seg" id="grp"><button data-v="طلاب" class="on">طلاب</button><button data-v="طالبات">طالبات</button></div></div>
   </div>
   <div class="sec"><span class="tag" id="qcount"></span><ol class="qs" id="qlist"></ol></div>
-  <label class="row sec" style="font-weight:500;gap:8px;flex-wrap:nowrap"><input type="checkbox" id="consent" style="width:22px;height:22px;flex:none"> <span>أخذت موافقة أولياء الأمور. البيانات: الاسم الأول والفصل فقط، وتنحذف تلقائياً بعد 30 يوم من القياس البعدي.</span></label>
+  <label class="row sec" style="font-weight:500;gap:8px;flex-wrap:nowrap"><input type="checkbox" id="consent" style="width:22px;height:22px;flex:none"> <span>أخذت موافقة أولياء الأمور. البيانات: الاسم الأول والفصل فقط، وتنحذف تلقائياً بعد 30 يوم من فتح القياس البعدي، أو بعد 90 يوم من إنشاء القياس كحد أقصى.</span></label>
   <div class="foot"><button class="pri" id="create">أنشئ القياس</button></div>
   <div id="mine" class="sec"></div>
  </div>
@@ -2803,7 +2803,7 @@ const norm=s=>String(s).trim().replace(/\s+/g,' ').replace(/[أإآ]/g,'ا').rep
 async function rpc(f,b){
  let r;try{r=await fetch(SB+f,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(b)})}catch(e){throw new Error('net')}
  const t=await r.text();if(!r.ok){let m='err';try{m=JSON.parse(t).message}catch(e){}throw new Error(m)}return t?JSON.parse(t):null}
-const MSG={net:'فيه مشكلة في الاتصال، تأكد من الإنترنت وحاول مرة ثانية.',closed:'المعلم قفل استقبال الإجابات.',full:'وصل القياس للحد الأعلى من الإجابات.',not_found:'الرابط غير صحيح.',denied:'الرابط السري غير صحيح.',busy:'الضغط عالي الحين، حاول بعد دقائق.',license:'رمز النسخة الكاملة غير صحيح.'};
+const MSG={net:'فيه مشكلة في الاتصال، تأكد من الإنترنت وحاول مرة ثانية.',closed:'المعلم قفل استقبال الإجابات.',full:'وصل القياس للحد الأعلى من الإجابات.',not_found:'الرابط غير صحيح.',denied:'الرابط السري غير صحيح.',busy:'الضغط عالي الحين، حاول بعد دقائق.',license:'رمز النسخة الكاملة غير صحيح. إذا كان رمزك قديم، اكتب الجديد.',blocked:'محاولات كثيرة. انتظر 5 دقائق وحاول مرة ثانية.'};
 const emsg=e=>MSG[e.message]||'صار خطأ، حاول مرة ثانية.';
 let M=null,CODE='',KEY='',RES=[],st,busy=false;
 const T=()=>TPL[M?M.tpl:$('tpl').value]||TPL.found;
@@ -2821,7 +2821,7 @@ function renderSetup(){
  $('hsub').textContent='قياس أثر المبادرة · للمعلم';
  $('tpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('');
  $('grade').innerHTML=GRADES.map(g=>`<option ${g==='الصف الخامس'?'selected':''}>${g}</option>`).join('');
- try{$('lic').value=localStorage.getItem('mibdar-lic')||localStorage.getItem('mibdar-code')||localStorage.getItem('mibdar-gift-code')||''}catch(e){}
+ try{$('lic').value=localStorage.getItem('mibdar-code')||localStorage.getItem('mibdar-lic')||localStorage.getItem('mibdar-gift-code')||''}catch(e){}
  qlist();const ms=mine();
  $('mine').innerHTML=ms.length?'<h2>قياساتك على هذا الجهاز</h2>'+ms.map(m=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(m.title)} <span class="mut">${esc(m.grade)}</span></span><a href="#t.${esc(m.code)}.${esc(m.key)}"><button>فتح</button></a></div>`).join(''):'';
  show('setup');
@@ -2831,7 +2831,7 @@ function qlist(){const t=T();$('qcount').textContent=`${t.k.length} أسئلة �
 $('tpl').onchange=qlist;
 $('grp').onclick=e=>{const v=e.target.dataset.v;if(!v)return;grpSel=v;for(const b of $('grp').children)b.classList.toggle('on',b.dataset.v===v);const o=$('tpl').querySelector('[value=buddy]');if(o)o.textContent=TPL.buddy.name;qlist()};
 $('create').onclick=async()=>{
- const lic=$('lic').value.trim().toUpperCase();if(lic.length!==8)return toast('اكتب رمز النسخة الكاملة (8 خانات)');
+ const lic=$('lic').value.trim().toUpperCase();if(lic.length!==10&&lic.length!==8)return toast('اكتب رمز النسخة الكاملة (10 خانات)');
  if(!$('consent').checked)return toast('أكّد موافقة أولياء الأمور أول');
  if(busy)return;busy=true;$('create').textContent='جاري الإنشاء…';
  const t=TPL[$('tpl').value];
@@ -2872,7 +2872,7 @@ function stDraw(){
  }else{
   const sc=st.k.filter((x,j)=>x===t.k[j].c).length;
   let extra='';
-  if(post&&st.pre){const ps=st.pre.filter((x,j)=>x===t.k[j]?.c).length;extra=`<p style="font-size:18px">قبل المبادرة: <b>${ps}</b> من ${nk}<br>بعد المبادرة: <b>${sc}</b> من ${nk}</p>`}
+  if(post&&st.pre!=null){const ps=st.pre;extra=`<p style="font-size:18px">قبل المبادرة: <b>${ps}</b> من ${nk}<br>بعد المبادرة: <b>${sc}</b> من ${nk}</p>`}
   h=`<div class="done"><div class="big">شكراً</div><p style="font-size:18px">${post?V('خلصت! وصلت إجاباتك.','خلصتِ! وصلت إجاباتكِ.'):V('وصلت إجاباتك. بعد المبادرة نعيد نفس الأسئلة ونشوف كم تطورت.','وصلت إجاباتكِ. بعد المبادرة نعيد نفس الأسئلة ونشوف كم تطورتِ.')}</p>${extra}</div>`;
  }
  b.innerHTML=h;
@@ -2887,7 +2887,7 @@ function next(){
 }
 async function finish(){
  if(st.sent)return;st.i=900;stDraw();
- try{const r=await rpc('submit_response',{p_code:CODE,p_name:st.name,p_cls:st.cls,p_k:st.k,p_a:st.a,p_msg:st.msg});st.sent=true;st.pre=r&&r.pre_k;st.i=999;stDraw()}
+ try{await rpc('submit_response',{p_code:CODE,p_name:st.name,p_cls:st.cls,p_k:st.k,p_a:st.a,p_msg:st.msg});st.sent=true;try{const pk='mibdar-pre:'+CODE+':'+norm(st.name)+':'+st.cls;if(M.phase==='post'){const v=localStorage.getItem(pk);st.pre=v===null?null:+v}else localStorage.setItem(pk,st.k.filter((x,j)=>x===T().k[j].c).length)}catch(e){}st.i=999;stDraw()}
  catch(e){st.i=901;stDraw();$('sendErr').textContent=emsg(e)}
 }
 $('st').onclick=e=>{
