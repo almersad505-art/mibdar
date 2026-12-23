@@ -95,12 +95,12 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
 .paper[data-th=mint]{--c1:#F9F4EC;--c2:#E86A5B;--c3:#8E5649}
 .paper[data-th=sun]{--c1:#F6B941;--c2:#B4786C;--c3:#4A2F28}
 .paper[data-th=coral]{--c1:#E86A5B;--c2:#FFE6A8;--c3:#fff}
-.paper .cover{background:var(--c1);color:var(--c3)}.paper .cover h1{color:var(--c3)}.paper .cover p{color:var(--c2)}.paper[data-th=mint] .cover .meta,.paper[data-th=sun] .cover .meta{color:var(--c3)}.paper[data-th=mint] .cover.full{border:2px solid #e6ddd0}
+.paper .cover{background:var(--c1);color:var(--c3)}.paper .cover h1{color:var(--c3)}.paper{--c4:#FFF3D6}.paper[data-th=mint]{--c4:#A83A2C}.paper[data-th=sun]{--c4:#5A3428}.paper[data-th=coral]{--c4:#fff}.paper .cover p{color:var(--c4);font-weight:600}.paper .cover.full p{font-size:19px;margin-top:14px}.paper[data-th=mint] .cover .meta,.paper[data-th=sun] .cover .meta{color:var(--c3)}.paper[data-th=mint] .cover.full{border:2px solid #e6ddd0}
 .cover.full{min-height:min(150vw,880px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 24px;margin:0;position:relative;overflow:hidden}
 .cover.full .meta{justify-content:center}
 .cover.full img{width:min(150px,45%);height:auto;margin-bottom:22px}
 .cover.full .sc{font-size:18px;font-weight:700;margin-bottom:26px;opacity:.95}
-.cover.full .kind{display:inline-block;border:1px solid var(--c2);color:var(--c2);border-radius:99px;padding:3px 16px;font-size:14px;margin-bottom:12px}
+.cover.full .kind{display:inline-block;border:1px solid var(--c2);color:var(--c4);border-radius:99px;padding:3px 16px;font-size:14px;margin-bottom:12px}
 .cover.full h1{font-size:clamp(34px,7vw,58px)}
 .cover.full .pat{position:absolute;inset-inline:0;height:34px;opacity:.85;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Cpath d='M0 34L18 6L36 34Z' fill='none' stroke='%23F6B941' stroke-width='2'/%3E%3Cpath d='M12 34L18 24L24 34Z' fill='%23F6B941'/%3E%3C/svg%3E") repeat-x;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .paper[data-th=mint] .cover.full .pat{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Cpath d='M0 34L18 6L36 34Z' fill='none' stroke='%23E86A5B' stroke-width='2'/%3E%3Cpath d='M12 34L18 24L24 34Z' fill='%23E86A5B'/%3E%3C/svg%3E")}.paper[data-th=sun] .cover.full .pat{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Cpath d='M0 34L18 6L36 34Z' fill='none' stroke='%23B4786C' stroke-width='2'/%3E%3Cpath d='M12 34L18 24L24 34Z' fill='%23B4786C'/%3E%3C/svg%3E")}.paper[data-th=coral] .cover.full .pat{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Cpath d='M0 34L18 6L36 34Z' fill='none' stroke='%23FFE6A8' stroke-width='2'/%3E%3Cpath d='M12 34L18 24L24 34Z' fill='%23FFE6A8'/%3E%3C/svg%3E")}.cover.full .pat.t{top:14px;transform:scaleY(-1)}.cover.full .pat.b{bottom:14px}
@@ -142,7 +142,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
  @page{size:A4;margin:12mm}
  .cert{min-height:268mm;margin:0;break-after:page}
  .cert:last-child{break-after:auto}
- .pages .pg{break-before:page;border:0;margin:0;padding:0}
+ .pages .pg{break-inside:avoid;border:0;margin:0 0 22px;padding:0}.pages .cover.full,.pages .pg:has(.toc){break-after:page}
  .pages .pg.nb{break-before:auto;margin-top:22px}
  .cover.full{min-height:270mm;border-radius:0}
  header,.tabs,#ed,.bar{display:none!important}
@@ -168,7 +168,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
 .paper .lkm{margin:10px 0 0;color:#8E5649;font-weight:600;font-size:13.5px}.paper .lkp{margin:20px 0;padding:12px 14px;border:1.5px dashed #D9BFB6;border-radius:12px;text-align:center;color:#8E5649;font-weight:600}
 @media print{.paper .lk{display:none!important}}
 #pdf{width:104px;padding-inline:6px;flex:none}#pdf.ready{background:#2E8B57;color:#fff;animation:pul 1.2s ease-in-out infinite}@keyframes pul{50%{transform:scale(1.05)}}@media (prefers-reduced-motion:reduce){#pdf.ready{animation:none}}
-.pdfx .stack thead{display:table-header-group}.pdfx .stack tr{display:table-row;padding:0;border:0}.pdfx .stack td{display:table-cell;padding:6px 8px;border-bottom:1px solid #e3e6ee;text-align:start}.pdfx .stack td::before{content:none}.pdfx table{font-size:13.5px}.pdfx .cover.full{min-height:1123px;border-radius:0;margin:0}.pdfx .cert{min-height:1031px;margin:0}.pdfx.pages .pg{border:0;margin:0;padding:0}.pdfx.pages .pg.nb{margin-top:22px}
+.pdfx .stack thead{display:table-header-group}.pdfx .stack tr{display:table-row;padding:0;border:0}.pdfx .stack td{display:table-cell;padding:6px 8px;border-bottom:1px solid #e3e6ee;text-align:start}.pdfx .stack td::before{content:none}.pdfx table{font-size:13.5px}.pdfx .cover.full{min-height:1123px;border-radius:0;margin:0}.pdfx .cert{min-height:1031px;margin:0}.pdfx.pages .pg{border:0;margin:0;padding:0}.pdfx.pages .pg.nb{margin-top:22px}.pdfx .kv{grid-template-columns:repeat(2,minmax(0,1fr))}.pdfx .kv div:nth-child(odd){border-inline-end:1px solid #e8eaf0}.pdfx .stack td:empty{display:table-cell}
 .toc a{color:inherit;text-decoration:none;display:flex;gap:10px;align-items:center;width:100%}.toc a:hover,.toc a:focus-visible{color:#B4786C}.paper section.pg{scroll-margin-top:90px}
 @media screen{.sbr .paper[data-th=teal]:not(.pdfx) .cover,.sbr .tabs button[aria-pressed=true],.sbr .seg .btn[aria-pressed=true],.sbr .wl a{box-shadow:inset 0 0 0 999px #B4786C}}
 </style>
@@ -281,7 +281,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
     <div><label for="f-start">تاريخ بداية المبادرة</label><input id="f-start" type="date" data-g="start"><p class="hint" style="margin:4px 0 0">الأيام تنحسب بدون الجمعة والسبت. الإجازات الرسمية ما تنحسب تلقائياً، فراجع التواريخ إذا فيه إجازة.</p></div>
     <div><label for="f-year">العام الدراسي</label><input id="f-year" data-g="year"></div>
    </div>
-   <div class="g2"><div><label for="f-layout">تنسيق الملف</label><select id="f-layout" data-g="layout"><option value="pages">غلاف + صفحة لكل قسم</option><option value="compact">مختصر (صفحات أقل)</option></select></div>
+   <div class="g2"><div><label for="f-layout">تنسيق الملف</label><select id="f-layout" data-g="layout"><option value="pages">غلاف وفهرس + الأقسام مرتبة</option><option value="compact">مختصر (بدون صفحة غلاف وفهرس)</option></select></div>
     <div><label for="f-th">لون الغلاف</label><select id="f-th" data-g="th"><option value="teal">وردي مبدار</option><option value="mint">بيج</option><option value="sun">أصفر شمسي</option><option value="coral">مرجاني</option></select></div></div>
    <p class="hint">تطلع الخطة بعلامة «مبدار» خفيفة على الصفحات.</p>
    <p class="hint">الكلمات بين القوسين مثل {المدرسة} تتعبى تلقائياً من بياناتك فوق. لا تكتب داخل القوسين: إذا تبي نص ثاني امسح الكلمة مع قوسينها واكتب بدالها.</p>
@@ -3862,11 +3862,27 @@ const pdfMake=async()=>{
  const host=document.createElement('div');host.setAttribute('aria-hidden','true');host.style.cssText='position:fixed;left:-20000px;top:0;width:'+W+'px;z-index:-1;direction:rtl';document.body.appendChild(host);
  const src=P.cloneNode(true);src.querySelectorAll('.wm,.lk,.peek').forEach(x=>x.remove());
  const mk=(cover)=>{const d=document.createElement('div');d.className='paper pdfx'+(pagesMode?' pages':'');d.dataset.th=th;d.style.cssText='width:'+W+'px;padding:'+(cover?0:PAD)+'px;box-sizing:border-box;background:#fff;border-radius:0;box-shadow:none;overflow:visible;margin:0';host.appendChild(d);return d};
- const groups=[];let cur=null;
- for(const b of [...src.children]){const brk=b.classList.contains('cover')&&b.classList.contains('full')||b.classList.contains('cert')||(pagesMode&&b.classList.contains('pg')&&!b.classList.contains('nb'));
-  if(!cur||brk){cur=mk(b.classList.contains('cover')&&b.classList.contains('full'));groups.push(cur)}cur.appendChild(b);
-  if(b.classList.contains('cover')&&b.classList.contains('full')||b.classList.contains('cert'))cur=null}
  try{await document.fonts.ready}catch(e){}
+ const groups=[];let cur=null;
+ const newPage=cover=>{cur=mk(cover);groups.push(cur)},fits=()=>cur.getBoundingClientRect().height<=PH-4;
+ const alone=b=>b.classList.contains('cert')||b.classList.contains('cover')&&b.classList.contains('full');
+ const add=b=>{if(cur.children.length)b.classList.add('nb');else b.classList.remove('nb');cur.appendChild(b)};
+ /* القسم الأطول من صفحة: ننقل آخر الصفوف لصفحة ثانية بعنوان «تابع» ونكرر رأس الجدول */
+ const split=b=>{const Q='tbody,ul,ol,.kv',box=b.querySelector(Q);if(!box||box.children.length<2)return null;
+  const c=b.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('.qr').forEach(x=>x.remove());const cb=c.querySelector(Q);cb.replaceChildren();
+  const h=c.querySelector('h2');if(h&&!/\(تابع\)$/.test(h.textContent))h.append(' (تابع)');
+  let w=box;while(w.parentNode!==b)w=w.parentNode;let more=false;
+  b.querySelectorAll('tfoot').forEach(x=>{x.remove();more=true});while(w.nextSibling){w.nextSibling.remove();more=true}
+  while(!fits()&&box.children.length>1)cb.prepend(box.lastElementChild);
+  if(!cb.children.length){if(!more)return null;if(!c.querySelector('tfoot')){let v=cb;while(v.parentNode!==c)v=v.parentNode;v.remove()}}
+  return c};
+ const tail=document.createElement('div');src.querySelectorAll(':scope > .sig,:scope > .pf').forEach(x=>tail.appendChild(x));if(tail.children.length)src.appendChild(tail);
+ for(let b of [...src.children]){
+  if(alone(b)){newPage(b.classList.contains('cover'));cur.appendChild(b);cur=null;continue}
+  if(!cur)newPage();const had=cur.children.length;add(b);
+  if(!fits()&&had){const prev=b===tail&&had>1?cur.children[had-1]:null;b.remove();newPage();if(prev)add(prev);add(b)}
+  while(!fits()){const c=split(b);if(!c)break;newPage();add(c);b=c}
+  if(pagesMode&&b.querySelector('.toc'))cur=null}
  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4',compress:true});const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();let first=true;
  const S=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));
  for(let gi=0;gi<groups.length;gi++){const g=groups[gi];msg('جاري تجهيز الملف… '+(gi+1)+' من '+groups.length);
