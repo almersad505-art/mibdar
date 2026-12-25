@@ -3872,9 +3872,10 @@ document.getElementById('admgo').addEventListener('click',()=>{const r=document.
 $('#tpl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
  if(!FREE_T.includes(k)&&!(k==='blank'&&/^(إداري|إدارية|مساعد إداري|مساعدة إدارية|سكرتير|سكرتيرة)$/.test(String(st.g.role||'').trim()))){lockTry=b.firstChild.textContent.trim();tpm.innerHTML='<span class="lockn"><b>🔒 قالب «'+esc(lockTry)+'» في النسخة الكاملة.</b> المجاني الحين: اللغة العربية، الشتاء، الحد الجنوبي. تبغى القالب كامل؟ اكتب «مبدار» في تعليقات تيك توك.</span>'+peekHtml();tpm.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(lockTry){lockTry='';msg('')}
- undoSnap=JSON.stringify({st,tk});const nm=b.firstChild.textContent.trim();tk=k;fromTpl(k,st.g);st.g.pk=0;st.g.gk=[0,1,2];applyPick();save();all();tpm.innerHTML='تم تحميل قالب «'+esc(nm)+'». <button type="button" class="undo" id="undo">تراجع</button>'});
-$('#rs').addEventListener('click',e=>{if(!e.target.closest('#undo')||!undoSnap)return;const o=JSON.parse(undoSnap);undoSnap=null;st=o.st;tk=o.tk;applyPick();save();all();tpm.textContent='رجع المحتوى السابق.'});
-const regen=(f,sf,stu)=>{convAll(f,sf,stu);applyPick();const op=[...document.querySelectorAll('details.sec')].map(x=>x.open);renderEd();document.querySelectorAll('details.sec').forEach((x,k)=>x.open=op[k]);$('#msg').textContent='الصياغة الحين: '+(f?'منفّذة':'منفّذ')+' و'+(sf?'طالبات':'طلاب')+'.'};
+ undoSnap=JSON.stringify({st,tk});const nm=b.firstChild.textContent.trim();tk=k;fromTpl(k,st.g);st.g.pk=0;st.g.gk=[0,1,2];applyPick();save();all();reF();tpm.innerHTML='تم تحميل قالب «'+esc(nm)+'». <button type="button" class="undo" id="undo">تراجع</button>'});
+$('#rs').addEventListener('click',e=>{if(!e.target.closest('#undo')||!undoSnap)return;const o=JSON.parse(undoSnap);undoSnap=null;st=o.st;tk=o.tk;applyPick();save();all();reF();tpm.textContent='رجع المحتوى السابق.'});
+const sayF=()=>{const f=st.g.f;$('#msg').textContent='الصياغة الحين: '+(f?'منفّذة':'منفّذ')+' و'+(STAFF.includes(tk)?(f?'منسوبات':'منسوبين'):st.g.sf?'طالبات':'طلاب')+'.'},reF=()=>{if(/^الصياغة الحين/.test($('#msg').textContent))sayF()};
+const regen=(f,sf,stu)=>{convAll(f,sf,stu);applyPick();const op=[...document.querySelectorAll('details.sec')].map(x=>x.open);renderEd();document.querySelectorAll('details.sec').forEach((x,k)=>x.open=op[k]);sayF()};
 const roleSync=()=>{const v=String(st.g.role||'').trim();if(!v)return;const u=isStu(v);if(u!==!!st.g.stu)regen(st.g.f,st.g.sf,u)};
 $('#f-role-o').addEventListener('change',()=>{roleSync();save();renderPv()});
 $('#ed').addEventListener('input',e=>{const t=e.target;
