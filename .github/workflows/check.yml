@@ -1,0 +1,42 @@
+name: فحص مبدار
+# يفحص الموقع بمحرك الآيفون ومحرك السامسونج ونموذج طباعتهم مع كل طلب دمج. الشرح في tests/README.md
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  phones:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [آيفون, سامسونج, ورق]
+    # نفس نسخة @playwright/test في tests/package.json، وفيها المتصفحات جاهزة
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    env:
+      HOME: /root
+      MIBDAR_TEST_CODE: ${{ secrets.MIBDAR_TEST_CODE }}
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - name: رمز الفحص موجود؟
+        run: test -n "$MIBDAR_TEST_CODE" || { echo "::error::MIBDAR_TEST_CODE ناقص من أسرار المستودع، والنسخة الكاملة ما تنفحص بدونه"; exit 1; }
+      - run: apt-get update -qq && apt-get install -y -qq poppler-utils
+      - run: npm ci --no-audit --no-fund
+      - run: node node_modules/@playwright/test/cli.js test --project "${{ matrix.project }}"
+  result:
+    # اسم واحد ثابت للنتيجة، يصلح شرط دمج
+    name: جاهز للنشر
+    if: always()
+    needs: phones
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.phones.result }}" = success
