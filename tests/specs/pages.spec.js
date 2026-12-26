@@ -68,6 +68,29 @@ test('رمز الزبون ما يظهر في الرابط بعد الفتح، و
   expect(errors).toEqual([]);
 });
 
+test('رمز التجربة مثل رمز المشترك: ما يظهر في الرابط مع أي قالب ولا داخل الحقيبة', async ({ open }) => {
+  test.skip(!code(), 'مسودة محلية بدون رمز');
+  const { page, errors } = await open({ html: read('p/index.html'), ready: '#c' }), answer = await wrap();
+  await page.context().route('**/rpc/open_code', r => r.fulfill({ json: { ...answer, ends: new Date(Date.now() + 864e5).toISOString() }, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }));
+  await page.goto('about:blank');
+  await page.goto('https://mibdar.test/p/#k=' + code());
+  await expect(page.locator('#tpl')).toBeVisible();
+  await expect(page.getByText('نسخة تجربة')).toBeVisible();
+  const leaks = await page.evaluate(async c => {
+    const bad = [], buttons = [...document.querySelectorAll('#tpl button')];
+    for (const b of buttons) { b.click(); await new Promise(r => setTimeout(r, 20)); if ((location.href + document.title).includes(c)) bad.push(b.textContent.slice(0, 30)); }
+    return { count: buttons.length, bad };
+  }, code());
+  expect(leaks.count).toBeGreaterThan(40);
+  expect(leaks.bad).toEqual([]);
+  await page.waitForTimeout(500); // مؤقتات آخر قالب تخلص قبل ما تتبدل الصفحة
+  await page.evaluate(() => document.getElementById('xkitgo').click());
+  await page.waitForFunction(() => window.__kit);
+  await page.evaluate(() => document.fonts.ready);
+  expect(page.url().includes(code()), 'الرمز ظاهر في رابط الحقيبة').toBe(false);
+  expect(errors).toEqual([]);
+});
+
 test('الكاملة ما تنفتح برمز غلط', async ({ open }) => {
   const { page } = await open({ html: read('p/index.html'), ready: '#c' });
   await page.context().route('**/rpc/open_code', r => r.fulfill({ json: { ok: false, why: 'unknown' }, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }));
@@ -88,4 +111,55 @@ test('كل الصفحات فيها text-size-adjust (بدونه سفاري يك�
   const html = await full();
   const pages = { المجانية: read('index.html'), القياس: read('q/index.html'), التقييمات: read('r/index.html'), الكاملة: html, الحقيبة: kitSlot(html).kit };
   expect(Object.keys(pages).filter(k => !/-webkit-text-size-adjust:\s*100%/.test(pages[k]))).toEqual([]);
+});
+
+// صفحة نتائج قياس الأثر: رابط المعلم السري يفتح الإجابات، فما يصير يطلع مطبوع أسفل ورقة الآيفون
+test('قياس الأثر: رابط المعلم السري ما يظهر في الرابط', async ({ open }) => {
+  const SECRET = 't.ABC123.QWERTY7890', KEY = 'QWERTY7890';
+  const { page, errors } = await open({ html: read('q/index.html'), path: '/q/', ready: '#v-setup:not([hidden])' });
+  const reply = body => r => r.fulfill({ json: body, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+  const measure = { tpl: 'found', title: 'رحلة وطن', school: 'الثانوية الأولى', grade: 'الصف الخامس', grp: 'طلاب', phase: 'pre' };
+  await page.context().route('**/rpc/create_measure', reply({ code: 'ABC123', key: KEY }));
+  await page.context().route('**/rpc/teacher_data', reply({ measure, responses: [] }));
+  await page.context().route('**/rpc/get_measure', reply(measure));
+  await page.context().route('**/rpc/delete_measure', reply(null));
+  await page.evaluate(() => { navigator.clipboard.writeText = async t => { window.__copied = t; }; });
+  const board = async why => { await expect(page.locator('#v-board'), why).toBeVisible(); expect(page.url(), why).not.toContain(KEY); };
+  // قياس جديد
+  await page.locator('#lic').fill('AAAAAAAAAA');
+  await page.locator('#consent').check();
+  await page.locator('#create').tap();
+  await board('بعد الإنشاء');
+  // النسخ يعطي الرابط السري كامل، ورابط الطلاب بدون المفتاح
+  await page.locator('#copyT').tap();
+  await expect.poll(() => page.evaluate(() => window.__copied)).toBe('https://mibdar.test/q/#' + SECRET);
+  expect(await page.locator('#lnk').textContent()).toBe('https://mibdar.test/q/#ABC123');
+  await page.reload();
+  await board('بعد التحديث');
+  // الرجوع لصفحة الإنشاء، ثم فتحه من قائمة الجهاز
+  await page.goBack();
+  await expect(page.locator('#v-setup')).toBeVisible();
+  await page.locator('#mine a').tap();
+  await board('من قائمة الجهاز');
+  // رابط سري محفوظ من قبل، في جهاز جديد: يفتح ويدخل قائمة الجهاز
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('about:blank');
+  await page.goto('https://mibdar.test/q/#' + SECRET);
+  await board('رابط محفوظ');
+  await page.locator('#home').tap();
+  await expect(page.locator('#v-setup')).toBeVisible();
+  await expect(page.locator('#mine a')).toHaveCount(1);
+  // رابط الطالب يبقى مثل ما هو
+  await page.goto('https://mibdar.test/q/#ABC123');
+  await expect(page.locator('#v-student')).toBeVisible();
+  await page.goto('about:blank');
+  await page.goto('https://mibdar.test/q/#' + SECRET);
+  await board('قبل الحذف');
+  await page.locator('#del').tap();
+  await page.locator('#delY').tap();
+  await expect(page.locator('#v-setup')).toBeVisible();
+  await expect(page.locator('#mine a')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#v-setup')).toBeVisible();
+  expect(errors).toEqual([]);
 });
