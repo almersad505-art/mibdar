@@ -1,0 +1,7 @@
+{
+  "name": "mibdar-check",
+  "private": true,
+  "description": "فحص موقع مبدار بمحركات الجوالات ونموذج طباعتها",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "1.63.0" }
+}
