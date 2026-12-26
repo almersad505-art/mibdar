@@ -166,7 +166,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
 .pdfx .cover.full .cm{padding:40px 64px}
 .paper.pdfx .cover.full .kind{font-size:19px;margin-bottom:14px}.paper.pdfx .cover.full h1{font-size:68px;line-height:1.25}.paper.pdfx .cover.full h1.lg{font-size:50px}.paper.pdfx .cover.full p{font-size:25px;margin-top:16px}
 .pdfx .cover.full .cf{padding:36px 64px 40px;gap:40px}.pdfx .cover.full .ci{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}.pdfx .cover.full .ci span{font-size:13.5px}.pdfx .cover.full .ci b{font-size:17.5px}.pdfx .cover.full .ci small{font-size:13.5px}.paper.pdfx .cover.full .cf img{width:128px}
-.pdfx .toc{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
+.pdfx .toc{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:72px}.pdfx .toc em{font-weight:400;font-size:13px;color:#83695F}
 .pdfx .rh,.pdfx .rf{position:absolute;left:46px;right:46px;display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:#83695F}
 .pdfx .rh{top:17px}.pdfx .rf{bottom:16px;justify-content:center;font-weight:600;direction:ltr}
 .paper .cover,.paper .cover *,.paper .pg *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -3869,7 +3869,7 @@ function renderPv(){
   const qs=qr(s.link);
   return '<section class="pg'+(i===1||i===2?' nb':'')+'" id="sec-'+(i+1)+'"><h2><i>'+(i+1)+'</i>'+esc(s.title)+(qs?'<span class="qr">شواهد القسم'+qs+'</span>':'')+'</h2>'+b+'</section>'
  }).join('');
- const ev=g.stu?[]:st.ev.filter(e=>e.t.trim());if(g.stu&&imp())h+='<section class="pg" id="sec-13"><h2><i>13</i>قياس الأثر</h2><p><b>مقدار التحسن: '+esc(imp())+'</b> (من '+esc(g.pre)+' إلى '+esc(g.post)+')</p></section>';if(ev.length)h+='<section class="pg" id="sec-13"><h2><i>13</i>الشواهد وربطها بالأداء الوظيفي</h2>'+(imp()?'<p><b>النتيجة: '+esc(imp())+'</b> (من '+esc(g.pre)+' إلى '+esc(g.post)+')</p>':'')+'<div class="tw"><table><thead><tr><th>بند الأداء الوظيفي</th><th>جملة الشاهد</th></tr></thead><tbody>'+ev.map(e=>'<tr><td>'+esc((e.i+1)+'. '+PI[e.i])+'</td><td>'+sub(e.t)+'</td></tr>').join('')+'</tbody></table></div></section>';
+ const ev=g.stu?[]:st.ev.filter(e=>e.t.trim()).sort((a,b)=>a.i-b.i);if(g.stu&&imp())h+='<section class="pg" id="sec-13"><h2><i>13</i>قياس الأثر</h2><p><b>مقدار التحسن: '+esc(imp())+'</b> (من '+esc(g.pre)+' إلى '+esc(g.post)+')</p></section>';if(ev.length)h+='<section class="pg" id="sec-13"><h2><i>13</i>الشواهد وربطها بالأداء الوظيفي</h2>'+(imp()?'<p><b>النتيجة: '+esc(imp())+'</b> (من '+esc(g.pre)+' إلى '+esc(g.post)+')</p>':'')+'<div class="tw"><table><thead><tr><th>بند الأداء الوظيفي</th><th>جملة الشاهد</th></tr></thead><tbody>'+ev.map(e=>'<tr><td>'+esc((e.i+1)+'. '+PI[e.i])+'</td><td>'+sub(e.t)+'</td></tr>').join('')+'</tbody></table></div></section>';
  h+='<p class="lkp">باقي أقسام الخطة مع قياس الأثر وجملة الشاهد والشهادات في النسخة الكاملة من مبدار.</p>';const F=g.f;h+='<div class="sig"><div>'+(F?'المنفّذة':'المنفّذ')+'<br>'+(esc(g.teacher)||'&nbsp;')+'</div><div>'+(F?'رائدة النشاط':'رائد النشاط')+'</div><div>'+(F?'قائدة المدرسة':'قائد المدرسة')+'<br>الاعتماد والختم</div></div><p class="pf">أُعدّت بواسطة مبدار</p>';
  if(out==='certs')h=certs();
  $('#paper').innerHTML=h;ptnDraw($('#paper'));
@@ -3963,7 +3963,7 @@ const pdfMake=async()=>{
   }
  if(out!=='certs'){const body=groups.filter(g=>!g.querySelector('.cover.full')),off=groups.length-body.length;
   const tx=(c,v)=>{const e=document.createElement('div');e.className=c;[].concat(v).forEach(t=>{const q=document.createElement('span');q.textContent=t;e.appendChild(q)});return e};
-  body.forEach((g,i)=>{g.querySelectorAll('[id^="sec-"]').forEach(x=>{const l=host.querySelector('.toc a[href="#'+x.id+'"]');if(l){const e=document.createElement('em');e.textContent=i+1+off;l.appendChild(e)}});
+  body.forEach((g,i)=>{g.querySelectorAll('[id^="sec-"]').forEach(x=>{const l=host.querySelector('.toc a[href="#'+x.id+'"]');if(l){const e=document.createElement('em');e.textContent='ص '+(i+1+off);l.appendChild(e)}});
    g.style.minHeight=PH+'px';if(!g.querySelector('.ph'))g.appendChild(tx('rh',[iname()||'خطة مبادرة',st.g.school||'']));g.appendChild(tx('rf',(i+1+off)+' / '+groups.length))})}
  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4',compress:true});const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();let first=true;
  const S=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));
