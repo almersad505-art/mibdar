@@ -50,6 +50,24 @@ test('الكاملة المنشورة تنفتح بالرمز، وتبقى مف�
   expect(errors).toEqual([]);
 });
 
+// سفاري الآيفون يطبع رابط الصفحة أسفل كل ورقة، وما فيه خيار يخفيه (ورقة حقيقية 26 ديسمبر طلع فيها رمز الزبون)
+test('رمز الزبون ما يظهر في الرابط بعد الفتح، والتبويب يتذكره', async ({ open }) => {
+  test.skip(!code(), 'مسودة محلية بدون رمز');
+  const { page, errors } = await open({ html: read('p/index.html'), ready: '#c' }), answer = await wrap();
+  await page.context().route('**/rpc/open_code', r => r.fulfill({ json: answer, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }));
+  // بالمقارنة نرجّع صح أو غلط بس، عشان الرمز ما ينكتب في سجل الفحص لو فشل
+  const shown = async () => { await expect(page.locator('#tpl')).toBeVisible(); return page.url().includes(code()) || (await page.title()).includes(code()); };
+  // رابط قديم محفوظ وفيه الرمز: يفتح، ثم يختفي منه الرمز
+  await page.goto('about:blank');
+  await page.goto('https://mibdar.test/p/#k=' + code());
+  expect(await shown(), 'الرمز ظاهر في الرابط').toBe(false);
+  // سفاري يمسح التخزين والكوكي بعد 7 أيام بدون زيارة: التبويب المفتوح يبقى يفتح
+  await page.evaluate(() => { localStorage.clear(); document.cookie = 'mc=;max-age=0;path=/'; });
+  await page.reload();
+  expect(await shown(), 'الرمز ظاهر في الرابط بعد التحديث').toBe(false);
+  expect(errors).toEqual([]);
+});
+
 test('الكاملة ما تنفتح برمز غلط', async ({ open }) => {
   const { page } = await open({ html: read('p/index.html'), ready: '#c' });
   await page.context().route('**/rpc/open_code', r => r.fulfill({ json: { ok: false, why: 'unknown' }, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }));
