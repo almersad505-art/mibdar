@@ -49,6 +49,21 @@ for (const [k, sheets] of [['1', 2], ['.84', 2], ['.78', 1]]) test(`25 ديسم�
   if (sheets === 1) expect(faults).toEqual([]); else has(faults, /1 تصميم طلع في 2 ورقات/);
 });
 
+// نافذة طباعة الآيفون الحقيقية 26 ديسمبر: لوحة اللجنة نص ورقة ومقصوصة، وطقم السبورة كلماته مقطوعة، والصورة سودا
+for (const which of ['sign', 'board']) test(`26 ديسمبر، آيفون: اللوحة العرضية مقصوصة لأنها ما تلف (${which})`, async ({ open }) => {
+  const html = swap(kitSlot(await full()).kit, "w.classList.toggle('ir', x.classList.contains('l'));", '')
+    .replace("w.style.setProperty('--hw', '-397px')", "w.style.setProperty('--hw', x.classList.contains('l') ? '-561.5px' : '-397px')");
+  const { page } = await open({ html, device: 'iphone', ready: '#prSeat' });
+  has(await kitFaults(page, 'iphone', which), /مقصوصة من الجنب/);
+});
+
+test('26 ديسمبر، آيفون: صورة الجندي تطلع سودا (تدرج شفاف فوقها)', async ({ open }) => {
+  const html = swap(kitSlot(await full()).kit, "await bakePhotos(vis);", ";");
+  const { page } = await open({ html, device: 'iphone', ready: '#prSeat' });
+  await page.evaluate(() => document.querySelector('input[name="skin"][value="j"]').click());
+  has(await kitFaults(page, 'iphone', 'sign'), /تدرج شفاف/);
+});
+
 test('إطار شهادة مقصوص من الجنب', async ({ open }) => {
   const page = await openWith(open, css(await full(), '@media print{.paper .cert{width:110%!important}}'), 'android');
   has(await certFaults(page, 'android'), /إطار الشهادة ناقص/);

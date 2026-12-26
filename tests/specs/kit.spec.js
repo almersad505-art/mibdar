@@ -9,15 +9,20 @@ const NAMES = { cover: 'غلاف الاختبار', sign: 'لوحة اللجنة
 for (const soldiers of [false, true]) for (const which of Object.keys(KIT)) for (const [device, name] of [['iphone', 'آيفون'], ['android', 'سامسونج']]) {
   if (which === 'pass' && !soldiers) continue; // التصاريح لتصميم جنودنا فقط
   test(`${name}: ${NAMES[which]}${soldiers ? ' بتصميم جنودنا' : ''}`, async ({ open }) => {
-    // النموذج يقول إن اللوحات العرضية تنقص أو تنزل على ورقتين من الآيفون، بس ما فيه قياس من جوال حقيقي يأكد.
-    // بعد نظرة على نافذة الطباعة الحقيقية: إما ينصلح العيب أو يتعدل النموذج، وينشال هذا السطر.
-    test.fixme(device === 'iphone' && ['sign', 'board'].includes(which), 'مشتبه فيه: ينتظر نظرة على آيفون حقيقي');
     const { page, errors } = await open1(open, device);
     if (soldiers) await page.evaluate(() => document.querySelector('input[name="skin"][value="j"]').click());
     expect(await kitFaults(page, device, which)).toEqual([]);
     expect(errors).toEqual([]);
   });
 }
+
+// لجنة وحدة ممكن تطلع سليمة والأربع لا: الورقة العرضية كانت تصغّر الصفحة كلها إذا فيه أكثر من ورقة
+for (const which of ['sign', 'board']) for (const [device, name] of [['iphone', 'آيفون'], ['android', 'سامسونج']]) test(`${name}: ${NAMES[which]} لأربع لجان`, async ({ open }) => {
+  const { page, errors } = await open1(open, device);
+  await page.evaluate(() => { document.querySelector('input[name="skin"][value="j"]').click(); for (let i = 0; i < 3; i++) document.getElementById('addCom').click(); });
+  expect(await kitFaults(page, device, which)).toEqual([]);
+  expect(errors).toEqual([]);
+});
 
 test('خانات الحقيبة 16px على الجوال (وإلا الآيفون يكبّر الشاشة عند الكتابة)، بدون سحب للجنب', async ({ open }) => {
   const { page, errors } = await open1(open, 'iphone');

@@ -50,13 +50,13 @@ async function printPage(page, phone) {
 }
 
 /** ورقة من حقيبة الاختبارات بعد زر الطباعة (هامشها صفر) */
-async function printKit(page, phone, landscape) {
+async function printKit(page, phone) {
   if (phone === 'android') {
     // نافذة أندرويد تفتح طولي دائماً، والحقيبة هي اللي تلف اللوحة
     return raster(await page.pdf({ format: 'A4', printBackground: false }));
   }
   await page.evaluate(() => { document.getElementById('pagesize').textContent = '@page{margin:0}'; });
-  const { width, height } = IOS_PRINT.area(0, landscape);
+  const { width, height } = IOS_PRINT.area(0); // طولي دائماً، حتى للوحات العرضية
   return raster(await page.pdf({ width: width + 'px', height: height + 'px', printBackground: false }));
 }
 
@@ -123,7 +123,7 @@ async function certFaults(page, phone) {
 
 const KIT = { cover: 'prCover', sign: 'prSign', seat: 'prSeat', stick: 'prStick', board: 'prBoard', pass: 'prPass' };
 /** يضغط زر الطباعة في الحقيبة، ويقارن عدد الأوراق المصممة بالمطبوعة */
-async function kitFaults(page, phone, which, { landscape = false } = {}) {
+async function kitFaults(page, phone, which) {
   const want = await page.evaluate(async id => {
     window.__printed = 0; document.getElementById(id).click();
     for (let i = 0; i < 200 && !window.__printed; i++) await new Promise(r => setTimeout(r, 50));
@@ -132,8 +132,13 @@ async function kitFaults(page, phone, which, { landscape = false } = {}) {
   if (!want) return ['زر الطباعة ما فتح نافذة الطباعة'];
   await page.emulateMedia({ media: 'print' });
   const sheets = await page.evaluate(() => [...document.querySelectorAll('.sheet')].filter(x => x.getBoundingClientRect().height > 0).length);
+  const fades = phone !== 'iphone' ? 0 : await page.evaluate(() => {
+    const clear = (e, pseudo) => { const s = getComputedStyle(e, pseudo); return s.display !== 'none' && s.content !== 'none' && /gradient\(.*rgba\(/.test(s.backgroundImage); };
+    return [...document.querySelectorAll('.sheet *')].filter(e => e.getBoundingClientRect().height > 0 && (clear(e) || clear(e, '::before') || clear(e, '::after'))).length;
+  });
   await page.emulateMedia({ media: null });
-  const pages = await printKit(page, phone, landscape), faults = [];
+  const pages = await printKit(page, phone), faults = [];
+  if (fades) faults.push(`${fades} تدرج شفاف: الآيفون يطبعه أسود`);
   if (pages.length !== sheets) faults.push(`${sheets} تصميم طلع في ${pages.length} ورقات`);
   pages.forEach((p, i) => { if (!box(p)) faults.push(`ورقة ${i + 1} فاضية`); });
   // على الآيفون كل ورقة مصغّرة وحولها فراغ، فالحبر الملزوق بحد الورقة معناه إنها مقصوصة
