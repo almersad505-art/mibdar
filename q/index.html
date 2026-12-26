@@ -134,7 +134,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;b
    <h2>المرحلة المفتوحة للطلاب</h2>
    <div class="seg" id="ph"><button data-v="pre">قبلي</button><button data-v="post">بعدي</button><button data-v="closed">مقفل</button></div>
    <p class="mut">«قبلي» أول يوم، «بعدي» بعد ما تخلص المبادرة، و«مقفل» يوقف استقبال الإجابات.</p>
-   <div class="note"><b>رابطك السري:</b> فيه رمزك، ومنه بس تقدر تشوف الإجابات. احفظه ولا ترسله للطلاب.<div class="row" style="margin-top:8px"><button id="copyT">نسخ رابطي السري</button></div></div>
+   <div class="note"><b>رابطك السري:</b> فيه رمزك، ومنه بس تقدر تشوف الإجابات. احفظه ولا ترسله للطلاب.<div class="row" style="margin-top:8px"><button id="copyT">نسخ رابطي السري</button><button id="home">كل قياساتي</button></div></div>
   </div>
  </div>
  <div class="hero sec">
@@ -2838,7 +2838,7 @@ $('create').onclick=async()=>{
  try{const r=await rpc('create_measure',{p_lic:lic,p_tpl:$('tpl').value,p_title:t.title,p_school:$('school').value.trim(),p_grade:$('grade').value,p_grp:grpSel});
   const ms=mine();ms.unshift({code:r.code,key:r.key,title:t.title,grade:$('grade').value});try{localStorage.setItem('mibdar-mine',JSON.stringify(ms.slice(0,20)))}catch(e){}
   try{localStorage.setItem('mibdar-lic',lic)}catch(e){}
-  location.hash='t.'+r.code+'.'+r.key;
+  openBoard('t.'+r.code+'.'+r.key);
  }catch(e){toast(emsg(e))}finally{busy=false;$('create').textContent='أنشئ القياس'}
 };
 
@@ -2944,8 +2944,11 @@ function renderBoard(){
  show('board',window._kb);window._kb=true;
 }
 setInterval(()=>{if(!$('v-board').hidden&&!document.hidden&&KEY)loadBoard()},30000);
+/* الرابط ما عاد فيه المفتاح، فنحفظ القياس في «قياساتك على هذا الجهاز» عشان المعلم يلقاه */
+function keepMine(){const ms=mine();if(ms.some(m=>m.code===CODE&&m.key===KEY))return;
+ ms.unshift({code:CODE,key:KEY,title:M.title||'قياس الأثر',grade:M.grade||''});try{localStorage.setItem('mibdar-mine',JSON.stringify(ms.slice(0,20)))}catch(e){}}
 async function loadBoard(){
- try{const d=await rpc('teacher_data',{p_code:CODE,p_key:KEY});M=d.measure;RES=d.responses||[];renderBoard()}
+ try{const d=await rpc('teacher_data',{p_code:CODE,p_key:KEY});M=d.measure;RES=d.responses||[];renderBoard();keepMine()}
  catch(e){err(e.message==='denied'?'الرابط السري غير صحيح':'ما قدرت أفتح اللوحة',emsg(e))}
 }
 $('b-t').onclick=e=>{const tr=e.target.closest('tr.sr');if(!tr)return;const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('dr')){nx.remove();return}
@@ -2960,19 +2963,25 @@ $('b-m').onclick=async e=>{const id=e.target.dataset.id;if(!id)return;const r=RE
 $('ph').onclick=async e=>{const v=e.target.dataset.v;if(!v||v===M.phase)return;
  try{await rpc('set_phase',{p_code:CODE,p_key:KEY,p_phase:v});M.phase=v;phaseSeg();toast(v==='pre'?'القياس القبلي مفتوح':v==='post'?'القياس البعدي مفتوح':'انقفل استقبال الإجابات')}catch(er){toast(emsg(er))}};
 $('copyL').onclick=()=>copy($('lnk').textContent);
-$('copyT').onclick=()=>copy(location.href);
+$('copyT').onclick=()=>copy(base()+'#t.'+CODE+'.'+KEY);
 $('copyS').onclick=()=>copy($('b-sh').textContent);
 $('copyC').onclick=()=>{const rows=[...$('b-t').querySelectorAll('tr.sr')].map(tr=>[...tr.cells].map(c=>c.textContent.replace(' ▾','')).join('\t'));copy(['الاسم\tالفصل\tقبل\tبعد\tالتغير',...rows].join('\n'))};
+$('home').onclick=()=>{history.pushState(null,'',base());route()};
 $('refresh').onclick=()=>{loadBoard().then(()=>toast('تحدّثت'))};
 $('del').onclick=()=>{$('delc').hidden=false};
 $('delN').onclick=()=>{$('delc').hidden=true};
-$('delY').onclick=async()=>{try{await rpc('delete_measure',{p_code:CODE,p_key:KEY});try{localStorage.setItem('mibdar-mine',JSON.stringify(mine().filter(m=>m.code!==CODE)))}catch(e){}location.hash='';toast('انحذف القياس')}catch(er){toast(emsg(er))}};
+$('delY').onclick=async()=>{try{await rpc('delete_measure',{p_code:CODE,p_key:KEY});try{localStorage.setItem('mibdar-mine',JSON.stringify(mine().filter(m=>m.code!==CODE)))}catch(e){}history.replaceState(null,'',base());route();toast('انحذف القياس')}catch(er){toast(emsg(er))}};
 
 /* routing: #CODE طالب، #t.CODE.KEY معلم، بدون شي = إنشاء */
+const SECRET=/^t\.[A-Z0-9]{6}\.[A-Z0-9]{10}$/i;
+function openBoard(h){history.pushState({b:h},'',base());route()}
 async function route(){
- const h=decodeURIComponent(location.hash.slice(1));
+ let h=decodeURIComponent(location.hash.slice(1));
+ /* سفاري الآيفون يطبع الرابط أسفل كل ورقة: رابط المعلم السري ننقله من الرابط لذاكرة التبويب */
+ if(SECRET.test(h))try{history.replaceState({b:h},'',base())}catch(e){}
+ else if(!h)h=(history.state||{}).b||'';
  M=null;window._kb=false;
- if(/^t\.[A-Z0-9]{6}\.[A-Z0-9]{10}$/i.test(h)){[,CODE,KEY]=h.split('.');CODE=CODE.toUpperCase();KEY=KEY.toUpperCase();show('load');await loadBoard();return}
+ if(SECRET.test(h)){[,CODE,KEY]=h.split('.');CODE=CODE.toUpperCase();KEY=KEY.toUpperCase();show('load');await loadBoard();return}
  if(/^[A-Z0-9]{6}$/i.test(h)){CODE=h.toUpperCase();show('load');
   try{M=await rpc('get_measure',{p_code:CODE});if(!M)return err('هذا القياس غير موجود','يمكن المعلم حذفه أو انتهت مدته، أو الرابط ناقص. اطلب الرابط من المعلم مرة ثانية.');stStart();show('student')}
   catch(e){err('ما قدرنا نفتح الاستبيان',emsg(e))}return}
@@ -2980,7 +2989,7 @@ async function route(){
  renderSetup();
 }
 $('err-r').onclick=route;
-addEventListener('hashchange',route);route();
+addEventListener('popstate',route);route();
 
 /* بطاقة الأثر */
 (function(){
