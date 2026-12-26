@@ -6,7 +6,7 @@ module.exports = defineConfig({
   // لا صور ولا تسجيل ولا ملفات: النسخة الكاملة مدفوعة والمستودع عام
   use: { actionTimeout: 15000, navigationTimeout: 30000, trace: 'off', screenshot: 'off', video: 'off' },
   projects: [
-    { name: 'آيفون', use: { browserName: 'webkit' }, testMatch: /(templates|saved-pdf|pages|known-bugs-safari)\.spec/ },
+    { name: 'آيفون', use: { browserName: 'webkit' }, testMatch: /(templates|saved-pdf|pages|kit-pdf|known-bugs-safari)\.spec/ },
     { name: 'سامسونج', use: { browserName: 'chromium' }, testMatch: /(templates|saved-pdf|pages)\.spec/ },
     { name: 'ورق', use: { browserName: 'chromium' }, testMatch: /(paper|kit|known-bugs)\.spec/ },
   ],
