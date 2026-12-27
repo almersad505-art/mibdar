@@ -3,8 +3,8 @@
 (function () {
   if (window.__mibdarChat) return; window.__mibdarChat = 1;
   var CFG = Object.assign({
-    storeOpen: false,              // الأسعار ما تنعرض قبل فتح المتجر
-    storeUrl: '',
+    storeOpen: true,               // المبالغ ما تنكتب في الشات، رابط المتجر بس
+    storeUrl: 'https://salla.sa/mibdar',
     freeUrl: 'https://almersad505-art.github.io/mibdar/',
     sbUrl: 'https://cobszyxjjezhdgczosqw.supabase.co',
     sbKey: 'sb_publishable_Xa2oiHI00y_2k4bpHY3jSw_3_31O2F2',
@@ -45,7 +45,7 @@
   var log = box.querySelector('.log'), ch = box.querySelector('.ch');
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function linkify(s) { return esc(s).replace(/(https:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">رابط المولّد</a>'); }
+  function linkify(s) { return esc(s).replace(/(https:\/\/[^\s]+)/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + (u === CFG.storeUrl ? 'افتح متجر مبدار' : 'رابط المولّد') + '</a>'; }); }
   function say(t, who) { var d = document.createElement('div'); d.className = 'm ' + (who || 'b'); d.innerHTML = who === 'u' ? esc(t) : linkify(t); log.appendChild(d); log.scrollTop = log.scrollHeight; }
   function opts(list) {
     ch.innerHTML = ''; ch.style.display = 'flex'; var f = box.querySelector('form'); if (f) f.remove();
@@ -124,7 +124,9 @@
     if (R.role === 'طالب' && R.need === 'شواهد') p = ['المولّد المجاني', 'ملف الشواهد مصمم للمعلم والإداري. للطالب أنسب شي تبدأ بخطة مبادرة من المولّد.'];
     say('الأنسب لك: «' + p[0] + '»\n' + p[1]);
     if (!CFG.storeOpen) say('المتجر يفتح قريب. ' + FREE);
-    back([['سجّل اهتمامي', lead, 1]]);
+    else if (p[0] !== 'المولّد المجاني') say('تلقاه في المتجر:\n' + CFG.storeUrl);
+    else say(FREE);
+    back(CFG.storeOpen ? [] : [['سجّل اهتمامي', lead, 1]]);
   }
 
   /* ===== تسجيل الاهتمام / التحويل لفريق مبدار ===== */
