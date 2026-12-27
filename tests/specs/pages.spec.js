@@ -163,3 +163,29 @@ test('قياس الأثر: رابط المعلم السري ما يظهر في �
   await expect(page.locator('#v-setup')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('المجانية: كل دعوة للنسخة الكاملة تودّي للمتجر', async ({ open }) => {
+  const { page, errors } = await open({ html: read('index.html'), path: '/' });
+  const store = 'https://salla.sa/mibdar';
+  await expect(page.locator('#wl-btn')).toHaveAttribute('href', store);
+  await expect(page.locator('#mbr-ub')).toHaveAttribute('href', store);
+  await expect(page.locator('.sec.lockd a')).toHaveAttribute('href', store);
+  await page.evaluate(() => [...document.querySelectorAll('#tpl button.lkt')].find(b => !b.hidden).click());
+  await expect(page.locator('.lockn a')).toHaveAttribute('href', store);
+  expect(await page.locator('body').innerText()).not.toMatch(/اكتب «مبدار»/);
+  await ok(page, errors);
+});
+
+test('الشات: جواب الأسعار يعطي رابط المتجر بدون مبالغ', async ({ open }) => {
+  const { page, errors } = await open({ html: read('index.html'), path: '/' });
+  await page.locator('#mbc-btn').tap();
+  await page.locator('#mbc .ch').getByText('الأسعار', { exact: true }).tap();
+  await expect(page.locator('#mbc .log a').last()).toHaveAttribute('href', 'https://salla.sa/mibdar');
+  await expect(page.locator('#mbc .log a').last()).toHaveText('افتح متجر مبدار');
+  const text = await page.locator('#mbc .log').innerText();
+  expect(text).not.toMatch(/ريال|يفتح قريب/);
+  await page.locator('#mbc .ch').getByText('القائمة').tap();
+  for (const t of ['رشّح لي الأنسب', 'معلم/معلمة', 'ابتدائي', 'خطة مبادرة وحدة']) await page.locator('#mbc .ch').getByText(t, { exact: true }).tap();
+  await expect(page.locator('#mbc .log a').last()).toHaveAttribute('href', 'https://salla.sa/mibdar');
+  await ok(page, errors);
+});
