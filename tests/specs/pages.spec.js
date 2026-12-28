@@ -46,6 +46,26 @@ test('المجانية: رابط المتجر يبان كامل بعد لمسة 
   await ok(page, errors);
 });
 
+// 28 ديسمبر: لمسة والصفحة لسا تفتح، المحتوى يتحرك بعدها ويرجع الشريط يغطي الرابط
+test('المجانية: رابط المتجر يبقى ظاهر لو تحرّك المحتوى بعد اللمسة', async ({ open }) => {
+  const { page, errors } = await open({ html: read('index.html'), path: '/' });
+  await page.evaluate(() => { const d = document.createElement('div'); d.id = 'late'; d.style.height = '160px'; document.querySelector('#tpl').before(d) });
+  const b = page.locator('#tpl button.lkt:visible').first();
+  const top = () => page.evaluate(() => Math.round(document.querySelector('#rs').getBoundingClientRect().top));
+  const rest = async () => { let a = await top(); for (;;) { await page.waitForTimeout(300); const n = await top(); if (n === a) return n; a = n } };
+  await b.evaluate(e => e.scrollIntoView({ block: 'center' }));
+  await b.tap();
+  await page.waitForTimeout(120);
+  await page.evaluate(() => { document.querySelector('#late').style.height = '0' });
+  await page.waitForTimeout(700);
+  expect(Math.abs(await rest() - 84)).toBeLessThanOrEqual(2);
+  // بعد ما يلمس الزائر الشاشة ما نرجّعه غصب
+  await page.evaluate(() => { dispatchEvent(new Event('touchstart')); scrollBy({ top: 300, behavior: 'instant' }); document.querySelector('#late').style.height = '40px' });
+  await page.waitForTimeout(700);
+  expect(await rest()).toBeLessThan(0);
+  await ok(page, errors);
+});
+
 test('المجانية: حفظ PDF ينزّل ملف', async ({ open }) => {
   const { page, errors } = await open({ html: read('index.html'), path: '/' });
   await page.locator('#tpl [data-k="winter"]').tap();
