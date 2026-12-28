@@ -3876,7 +3876,10 @@ function renderPv(){
 }
 const all=()=>{renderEd();renderPv()};
 all();
-const tpm=$('#rs');let undoSnap=null,lockTry='';
+const tpm=$('#rs');
+/* إذا تحرّك المحتوى والصفحة لسا تفتح (خط أو صورة تأخرت) ترجع الرسالة لمكانها، وتوقف أول ما يلمس الزائر الشاشة */
+let tpmOff=()=>{};const tpmShow=()=>{tpmOff();const go=()=>tpm.scrollIntoView({behavior:'smooth',block:'start'}),ev=['touchstart','wheel','keydown','mousedown'],ro=window.ResizeObserver?new ResizeObserver(go):null,t=setTimeout(()=>tpmOff(),8000);
+ tpmOff=()=>{clearTimeout(t);if(ro)ro.disconnect();ev.forEach(n=>removeEventListener(n,tpmOff));tpmOff=()=>{}};ev.forEach(n=>addEventListener(n,tpmOff,{passive:true}));if(ro)ro.observe(document.body);go()};let undoSnap=null,lockTry='';
 (()=>{const ADM=/^(إداري|إدارية|مساعد إداري|مساعدة إدارية|سكرتير|سكرتيرة)$/,AK=['attend','newstaff','archive'],FREEP=typeof FREE_T!=='undefined';
 const isA=()=>ADM.test(String(st.g.role||'').trim()),isT=()=>/^(مساعدة? )?معلمة?(\s|$)|^رائدة? نشاط/.test(String(st.g.role||'').trim()),noT=()=>isStu(st.g.role)||!!(st.g.mine||{}).role&&!isT();let was=isA();
 const gate=()=>{const a=isA();for(const b of document.querySelectorAll('#tpl button')){const k=b.dataset.k;b.hidden=k==='blank'||k==='zad'||k==='warm'||k==='qiyam'?false:(AK.includes(k)!==a||k==='attendt'&&noT());if(FREEP&&k==='blank')b.classList.toggle('lkt',!a)}
@@ -3888,7 +3891,7 @@ document.addEventListener('click',()=>setTimeout(()=>{gate();was=isA()},0));
 gate()})();
 document.getElementById('admgo').addEventListener('click',()=>{const r=document.getElementById('f-role');r.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{r.focus();try{r.showPicker&&r.showPicker()}catch(x){}},450)});
 $('#tpl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
- if(!FREE_T.includes(k)&&!(k==='blank'&&/^(إداري|إدارية|مساعد إداري|مساعدة إدارية|سكرتير|سكرتيرة)$/.test(String(st.g.role||'').trim()))){lockTry=b.firstChild.textContent.trim();tpm.innerHTML='<span class="lockn"><b>🔒 قالب «'+esc(lockTry)+'» في النسخة الكاملة.</b> المجاني الحين: اللغة العربية، الشتاء، الحد الجنوبي. تبغى القالب كامل؟ <a href="https://salla.sa/mibdar" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">اطلبه من المتجر</a></span>'+peekHtml();tpm.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(!FREE_T.includes(k)&&!(k==='blank'&&/^(إداري|إدارية|مساعد إداري|مساعدة إدارية|سكرتير|سكرتيرة)$/.test(String(st.g.role||'').trim()))){lockTry=b.firstChild.textContent.trim();tpm.innerHTML='<span class="lockn"><b>🔒 قالب «'+esc(lockTry)+'» في النسخة الكاملة.</b> المجاني الحين: اللغة العربية، الشتاء، الحد الجنوبي. تبغى القالب كامل؟ <a href="https://salla.sa/mibdar" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">اطلبه من المتجر</a></span>'+peekHtml();tpmShow();return}
  if(lockTry){lockTry='';msg('')}
  undoSnap=JSON.stringify({st,tk});const nm=b.firstChild.textContent.trim();tk=k;fromTpl(k,st.g);st.g.pk=0;st.g.gk=[0,1,2];applyPick();save();all();reF();tpm.innerHTML='تم تحميل قالب «'+esc(nm)+'». <button type="button" class="undo" id="undo">تراجع</button>'});
 $('#rs').addEventListener('click',e=>{if(!e.target.closest('#undo')||!undoSnap)return;const o=JSON.parse(undoSnap);undoSnap=null;st=o.st;tk=o.tk;applyPick();save();all();reF();tpm.textContent='رجع المحتوى السابق.'});
