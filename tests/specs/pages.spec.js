@@ -26,6 +26,26 @@ test('المجانية: القوالب المفتوحة تشتغل بلمسة، 
   await ok(page, errors);
 });
 
+// 28 ديسمبر، سامسونج: شريط «تعبئة الخطة / معاينة المستند» غطى رابط المتجر بعد لمسة القالب المقفول
+test('المجانية: رابط المتجر يبان كامل بعد لمسة قالب مقفول', async ({ open }) => {
+  const { page, errors } = await open({ html: read('index.html'), path: '/' });
+  const locked = page.locator('#tpl button.lkt:visible');
+  for (const b of [locked.first(), locked.last()]) {
+    await b.evaluate(e => e.scrollIntoView({ block: 'center' }));
+    await b.tap();
+    const link = page.locator('#rs a[href*="salla.sa/mibdar"]');
+    await expect(link).toBeVisible();
+    await expect.poll(() => link.evaluate(async a => {
+      const y = () => a.getBoundingClientRect().top, y0 = y();
+      await new Promise(r => setTimeout(r, 300));
+      if (y() !== y0) return 'moving';
+      const r = a.getClientRects()[0];
+      return [[r.left + 4, r.top + 2], [r.right - 4, r.bottom - 2]].every(([x, z]) => a.contains(document.elementFromPoint(x, z)));
+    })).toBe(true);
+  }
+  await ok(page, errors);
+});
+
 test('المجانية: حفظ PDF ينزّل ملف', async ({ open }) => {
   const { page, errors } = await open({ html: read('index.html'), path: '/' });
   await page.locator('#tpl [data-k="winter"]').tap();
