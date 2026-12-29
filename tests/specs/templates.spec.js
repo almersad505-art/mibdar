@@ -3,8 +3,8 @@ const { test, expect, full, PEOPLE, who, become, visibleKeys, allKeys } = requir
 const { layoutFaults, textFaults } = require('../lib/screen');
 
 // قوالب بين منسوبي المدرسة، ما فيها طلاب. («رصد دقيق» للإداري يذكر الطلاب، فما هو منها)
-const STAFF = ['qiyam', 'zad', 'newstaff', 'archive'];
-const ADMIN = ['attend', 'newstaff', 'archive', 'zad', 'warm', 'qiyam', 'blank'];
+const STAFF = ['qiyam', 'zad', 'newstaff', 'archive', 'waai', 'bareed'];
+const ADMIN = ['attend', 'newstaff', 'archive', 'waai', 'bareed', 'zad', 'warm', 'qiyam', 'blank'];
 
 for (const p of PEOPLE) {
   test(`${who(p)}: كل القوالب`, async ({ open }) => {
@@ -38,7 +38,7 @@ test('كل قالب يظهر لصفة وحدة على الأقل، والإدا�
     if (p.role === 'إداري') expect(keys.filter(k => !ADMIN.includes(k)), who(p)).toEqual([]);
   }
   expect(allKeys(html).filter(k => !seen.has(k))).toEqual([]);
-  expect(seen.size).toBeGreaterThanOrEqual(49);
+  expect(seen.size).toBeGreaterThanOrEqual(51);
 });
 
 for (const colorScheme of ['light', 'dark']) {
