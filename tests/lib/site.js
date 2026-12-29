@@ -72,7 +72,8 @@ async function become(page, p) {
     const set = (id, v) => { const e = document.getElementById(id); if (e.value === v) return; e.value = v; if (e.value !== v) throw new Error('الخيار مو موجود: ' + v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
     set('f-gen', p.gen); set('f-role', p.gen === 'f' ? p.f : p.role); set('f-sf', p.students); set('f-start', '2027-01-17');
   }, { ...p, f: FEMALE[p.role] });
-  await page.waitForTimeout(50);
+  // الصفحة تبدّل الأزرار بمؤقّت. ننتظر بمؤقّت من داخلها، لأن وقت الفاحص يسبقها إذا الجهاز مضغوط (آيفون، PR 46)
+  await page.evaluate(() => new Promise(r => setTimeout(r, 50)));
 }
 
 const visibleKeys = page => page.$$eval('#tpl button:not(.lkt)', b => b.filter(x => !x.hidden).map(x => x.dataset.k));
