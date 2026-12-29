@@ -346,7 +346,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
    <div class="g2"><div><label for="f-pre">متوسط الاختبار القبلي</label><input id="f-pre" data-g="pre" inputmode="decimal" placeholder="مثلاً 5.2"></div><div><label for="f-post">متوسط الاختبار البعدي</label><input id="f-post" data-g="post" inputmode="decimal" placeholder="بعد التنفيذ"></div></div>
    <div id="evs"></div>
    <button type="button" class="btn add" id="evadd">+ إضافة شاهد</button>
-   <p class="hint">البنود حسب نموذج الأداء الوظيفي للمعلم في دليل الوزارة، وتأكد من النسخة المعتمدة في مدرستك. إذا صفتك إدارية أو إرشادية أو صحية، اختر أقرب بند واكتب جملة الشاهد بصيغة عامة تناسب بطاقة أدائك.</p>
+   <p class="hint">البنود حسب نموذج الأداء الوظيفي للمعلم في دليل الوزارة، وتأكد من النسخة المعتمدة في مدرستك. إذا صفتك إدارية، تطلع لك جدارات الوظائف الإدارية بدل بنود المعلم.</p>
   </div></details>
   <details class="sec" id="cbox" hidden style="display:none"><summary><b>14</b>الشهادات</summary><div class="sb">
    <label for="c-title">عنوان الشهادة</label><input id="c-title" data-c="title">
@@ -3910,7 +3910,7 @@ let tpmOff=()=>{};const tpmShow=()=>{tpmOff();const go=()=>tpm.scrollIntoView({b
  tpmOff=()=>{clearTimeout(t);if(ro)ro.disconnect();ev.forEach(n=>removeEventListener(n,tpmOff));tpmOff=()=>{}};ev.forEach(n=>addEventListener(n,tpmOff,{passive:true}));if(ro)ro.observe(document.body);go()};let undoSnap=null,lockTry='';
 (()=>{const ADM=/^(إداري|إدارية|مساعد إداري|مساعدة إدارية|سكرتير|سكرتيرة)$/,AK=['attend','newstaff','archive','waai','bareed'],FREEP=typeof FREE_T!=='undefined';
 const isA=()=>ADM.test(String(st.g.role||'').trim()),isT=()=>/^(مساعدة? )?معلمة?(\s|$)|^رائدة? نشاط/.test(String(st.g.role||'').trim()),noT=()=>isStu(st.g.role)||!!(st.g.mine||{}).role&&!isT();let was=isA();
-const gate=()=>{const a=isA();for(const b of document.querySelectorAll('#tpl button')){const k=b.dataset.k;b.hidden=k==='blank'||k==='zad'||k==='warm'||k==='qiyam'?false:(AK.includes(k)!==a||k==='attendt'&&noT());if(FREEP&&k==='blank')b.classList.toggle('lkt',!a)}
+const gate=()=>{const a=isA();for(const b of document.querySelectorAll('#tpl button')){const k=b.dataset.k,sm=b.querySelector('small');if(a&&sm&&AK.includes(k))sm.textContent=String(st.g.role).trim()+sm.textContent.slice(sm.textContent.indexOf(' · '));b.hidden=k==='blank'||k==='zad'||k==='warm'||k==='qiyam'?false:(AK.includes(k)!==a||k==='attendt'&&noT());if(FREEP&&k==='blank')b.classList.toggle('lkt',!a)}
  {const hn=document.getElementById('admhint');if(hn)hn.hidden=a}const n=document.getElementById('admn');if(n){n.hidden=!a;if(a)n.querySelector('b').textContent='صفتك «'+String(st.g.role).trim()+'»:'}return a};
 const onRole=()=>setTimeout(()=>{const a=gate();if(a&&!was&&!AK.includes(tk)&&tk!=='blank'){const b=document.querySelector('#tpl [data-k="'+(FREEP?'blank':'attend')+'"]');if(b)b.click()}else if(!a&&was&&tk==='attend'&&!FREEP&&isT())document.querySelector('#tpl [data-k="attendt"]').click();was=a},0);
 document.getElementById('ed').addEventListener('input',e=>{if(e.target.id==='f-role'||e.target.id==='f-role-o'||e.target.id==='f-gen')onRole()});

@@ -69,3 +69,28 @@ test('زر «تراجع» يرجّع القالب السابق', async ({ open }
   await page.locator('#undo').tap();
   await expect(page.locator('#tpl [aria-pressed="true"]')).toHaveAttribute('data-k', 'read');
 });
+
+// بنود المعلم وتوقيع رائد النشاط كانت تطلع في خطط الإداري (انكشفت من ملف PDF على الآيفون، 29 ديسمبر)
+test('الإداري والمساعد والسكرتير: جداراتهم وتوقيعهم وصفتهم على الأزرار', async ({ open }) => {
+  const { page, errors } = await open({ html: await full() }), faults = [];
+  for (const [m, f] of [['إداري', 'إدارية'], ['مساعد إداري', 'مساعدة إدارية'], ['سكرتير', 'سكرتيرة']]) for (const gen of ['m', 'f']) {
+    const role = gen === 'f' ? f : m;
+    const bad = await page.evaluate(async ({ role, gen }) => {
+      const set = (id, v) => { const e = document.getElementById(id); e.value = v; for (const t of ['input', 'change']) e.dispatchEvent(new Event(t, { bubbles: true })); return new Promise(r => setTimeout(r, 30)); };
+      await set('f-gen', gen); await set('f-role', role);
+      const out = [];
+      for (const b of document.querySelectorAll('#tpl button:not([hidden])')) {
+        const k = b.dataset.k; b.click();
+        const items = [...document.querySelectorAll('#sec-13 tbody tr')].map(r => r.cells[0].textContent);
+        if (!items.length || items.some(t => !/^[1-6]\. (حس المسؤولية|التعاون|التواصل|تحقيق النتائج|تطوير الموظفين|الارتباط الوظيفي)$/.test(t))) out.push(`${k}: ${items}`);
+        const sig = document.querySelector('#paper .sig').textContent;
+        if (!sig.includes(gen === 'f' ? 'وكيلة المدرسة' : 'وكيل المدرسة') || /رائد/.test(sig)) out.push(`${k}: ${sig}`);
+        if (['attend', 'newstaff', 'archive', 'waai', 'bareed'].includes(k) && !b.querySelector('small').textContent.startsWith(role + ' · ')) out.push(`${k}: ${b.textContent}`);
+      }
+      return out;
+    }, { role, gen });
+    faults.push(...bad.map(x => `${role} ${x}`));
+  }
+  expect(faults).toEqual([]);
+  expect(errors).toEqual([]);
+});
