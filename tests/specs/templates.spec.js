@@ -122,7 +122,7 @@ test('خطابات متابعة البلاغ: تظهر لقوالب المبنى
   for (const k of ['r', 'u', 'e', 'x', 's', 'go', 'ev']) {
     if (k === 'ev') { // نماذج الإخلاء: خمس أوراق، ولا ورقة يتعدى كلامها سطر المصدر في آخرها
       await pick('sevac');
-      await page.evaluate(() => { document.getElementById('evfbox').open = true; });
+      await page.evaluate(() => { document.getElementById('evfbox').open = true; document.getElementById('ev-t').open = true; });
       await page.locator('#ev-n0').fill('نورة بنت عبدالرحمن القحطاني');
       for (const n of ['1', '2', '3', '4', '0']) {
         await page.locator('#ev-k').selectOption(n);
