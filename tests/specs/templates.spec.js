@@ -2,9 +2,11 @@
 const { test, expect, full, PEOPLE, who, become, visibleKeys, allKeys } = require('../lib/site');
 const { layoutFaults, textFaults } = require('../lib/screen');
 
-// قوالب بين منسوبي المدرسة، ما فيها طلاب. («رصد دقيق» للإداري يذكر الطلاب، فما هو منها)
-const STAFF = ['qiyam', 'zad', 'ready', 'sevac', 'sfix', 'swater', 'swc', 'sohda', 'newstaff', 'archive', 'waai', 'bareed'];
-const ADMIN = ['attend', 'newstaff', 'archive', 'waai', 'bareed', 'zad', 'warm', 'qiyam', 'ready', 'sevac', 'sfix', 'swater', 'swc', 'sohda', 'blank'];
+// قوالب بين منسوبي المدرسة، ما فيها طلاب. («رصد دقيق» و«طريقنا آمن» للإداري يذكرون الطلاب، فما هم منها)
+const STAFF = ['qiyam', 'zad', 'ready', 'sbuild', 'sfix', 'swater', 'swc', 'sohda', 'newstaff', 'archive', 'waai', 'bareed'];
+// مجموعات المبنى مسؤوليتها على الإداري، فما تظهر لغيره (طلب خالد، 1 يناير)
+const SAFETY_ADMIN = ['sbuild', 'sfix', 'sevac', 'swater', 'swc', 'sohda'];
+const ADMIN = ['attend', 'newstaff', 'archive', 'waai', 'bareed', 'zad', 'warm', 'qiyam', 'ready', 'sbuild', 'sevac', 'sfix', 'swater', 'swc', 'sohda', 'blank'];
 
 for (const p of PEOPLE) {
   test(`${who(p)}: كل القوالب`, async ({ open }) => {
@@ -36,9 +38,10 @@ test('كل قالب يظهر لصفة وحدة على الأقل، والإدا�
     const keys = await visibleKeys(page);
     keys.forEach(k => seen.add(k));
     if (p.role === 'إداري') expect(keys.filter(k => !ADMIN.includes(k)), who(p)).toEqual([]);
+    expect(SAFETY_ADMIN.filter(k => keys.includes(k)), who(p)).toEqual(p.role === 'إداري' ? SAFETY_ADMIN : []);
   }
   expect(allKeys(html).filter(k => !seen.has(k))).toEqual([]);
-  expect(seen.size).toBeGreaterThanOrEqual(59);
+  expect(seen.size).toBeGreaterThanOrEqual(60);
 });
 
 for (const colorScheme of ['light', 'dark']) {
