@@ -105,10 +105,12 @@ test('خطابات متابعة البلاغ: تظهر لقوالب المبنى
   await pick('ready');
   await expect(box).toBeHidden();
   await expect(page.locator('#gobox')).toBeHidden();
+  await expect(page.locator('#evfbox')).toBeHidden();
   for (const [k, kind] of [['sbuild', 'r'], ['sfix', 'r'], ['sevac', 'x']]) {
     await pick(k);
     await expect(box).toBeVisible();
     await expect(page.locator('#fl-k')).toHaveValue(kind);
+    await expect(page.locator('#evfbox')).toBeVisible({ visible: k === 'sevac' });
   }
   await pick('sbuild');
   await page.evaluate(() => { document.getElementById('flbox').open = true; });
@@ -117,15 +119,23 @@ test('خطابات متابعة البلاغ: تظهر لقوالب المبنى
   await page.locator('#fl-a').fill('2027-01-03');
   await expect(out).toHaveValue(/البلاغ رقم 45821 بتاريخ [^\n]*3 يناير 2027م/);
   await expect(out).toHaveValue(/نحو 500 شخص/);
-  for (const k of ['r', 'u', 'e', 'x', 's', 'go']) {
-    if (k !== 'go') await page.locator('#fl-k').selectOption(k);
+  for (const k of ['r', 'u', 'e', 'x', 's', 'go', 'ev']) {
+    if (k === 'ev') { // نماذج الإخلاء: خمس أوراق، ولا ورقة يتعدى كلامها سطر المصدر في آخرها
+      await pick('sevac');
+      await page.evaluate(() => { document.getElementById('evfbox').open = true; });
+      await page.locator('#ev-n0').fill('نورة بنت عبدالرحمن القحطاني');
+      for (const n of ['1', '2', '3', '4', '0']) {
+        await page.locator('#ev-k').selectOption(n);
+        await expect.poll(() => page.evaluate(() => +document.getElementById('ev-pv').dataset.end), n).toBeLessThan(286);
+      }
+    } else if (k !== 'go') await page.locator('#fl-k').selectOption(k);
     else { // ورقة «متى نخلي ومتى نبقى»: ما يتعدى كلامها سطر المصدر في آخر الورقة
       await page.evaluate(() => { document.getElementById('gobox').open = true; });
       await page.locator('#go-a').fill('الساحة الشمالية');
       await expect.poll(() => page.evaluate(() => +document.getElementById('go-pv').dataset.end)).toBeLessThan(286);
     }
     expect(await layoutFaults(page), k).toEqual([]);
-    const btn = page.locator(k === 'go' ? '#go-go' : '#fl-go');
+    const btn = page.locator(k === 'go' ? '#go-go' : k === 'ev' ? '#ev-go' : '#fl-go');
     // الجوال: الضغطة الأولى تجهّز الملف والثانية تنزّله أو تفتح المشاركة
     await page.evaluate(() => {
       window.__fl = null;
@@ -140,7 +150,7 @@ test('خطابات متابعة البلاغ: تظهر لقوالب المبنى
     const pdf = Buffer.from(await page.evaluate(async () => [...new Uint8Array(await window.__fl.arrayBuffer())]));
     if (process.env.MIBDAR_LETTERS) require('fs').writeFileSync(`${process.env.MIBDAR_LETTERS}/${k}.pdf`, pdf);
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
-    expect(pdf.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(1);
+    expect(pdf.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(k === 'ev' ? 5 : 1);
   }
   expect(errors).toEqual([]);
 });
