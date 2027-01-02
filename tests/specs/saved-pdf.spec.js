@@ -7,7 +7,7 @@ const PAGE = 1123;
 /** يبني كل ملف بدون رسم الصور، ويرجّع ارتفاع كل صفحة: سريع لكل القوالب */
 const measure = (page, keys, layout) => page.evaluate(async ({ keys, layout }) => {
   let pages = [];
-  window.html2canvas = async g => { pages.push({ h: Math.round(g.getBoundingClientRect().height), text: g.textContent.length, acts: [...g.querySelectorAll('thead tr')].filter(t => t.cells.length === 3 && t.cells[0].textContent === 'النشاط').map(t => Math.round(t.cells[0].getBoundingClientRect().width)), toc: !!g.querySelector('.toc') && ![...g.querySelectorAll('.toc a')].every(a => /ص \d/.test(a.textContent)) }); const c = document.createElement('canvas'); c.width = c.height = 8; return c; };
+  window.html2canvas = async g => { pages.push({ h: Math.round(g.getBoundingClientRect().height), text: g.textContent.length, secs: [...g.querySelectorAll('section.pg')].map(e => e.id + ':' + Math.round(e.getBoundingClientRect().height)).join(' '), acts: [...g.querySelectorAll('thead tr')].filter(t => t.cells.length === 3 && t.cells[0].textContent === 'النشاط').map(t => Math.round(t.cells[0].getBoundingClientRect().width)), toc: !!g.querySelector('.toc') && ![...g.querySelectorAll('.toc a')].every(a => /ص \d/.test(a.textContent)) }); const c = document.createElement('canvas'); c.width = c.height = 8; return c; };
   HTMLAnchorElement.prototype.click = () => {}; window.mbRate = null;
   const out = {};
   for (const k of keys) for (const o of ['plan', 'certs']) {
@@ -46,7 +46,8 @@ test('جدول الأنشطة: عمود النشاط ما يضيق، وخطة ا
   await become(page, { role: 'إداري', gen: 'f', students: 'f' });
   const keys = ['sevac', 'sbuild', 'sfix', 'swater', 'warm'];
   const r = await measure(page, keys, 'pages');
-  expect(r['sevac plan'].pages).toHaveLength(6);
+  const tall = r['sevac plan'].pages.map(p => p.secs).join(' | '); // طول كل قسم، ليبان وين الزيادة إذا فشل
+  expect(r['sevac plan'].pages.length, tall).toBe(6);
   for (const k of keys) {
     const w = r[k + ' plan'].pages.flatMap(p => p.acts);
     expect(w.length, k).toBeGreaterThan(0);
