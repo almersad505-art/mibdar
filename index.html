@@ -216,6 +216,7 @@ details.sec[open] summary{border-bottom:1px solid var(--line)}
 @media print{.paper .lk{display:none!important}}
 @supports(-webkit-touch-callout:none){@media print{.paper .cert,.paper .cover.full{box-sizing:border-box;min-height:auto;aspect-ratio:1/1.34}}}
 #pdf{width:104px;padding-inline:6px;flex:none}#pdf.ready{background:#2E8B57;color:#fff;animation:pul 1.2s ease-in-out infinite}@keyframes pul{50%{transform:scale(1.05)}}@media (prefers-reduced-motion:reduce){#pdf.ready{animation:none}}
+.pdfx .acts th{box-sizing:border-box}.pdfx .acts th:first-child{min-width:95px}.pdfx .acts th:last-child{min-width:70px}@media print{.acts th{box-sizing:border-box}.acts th:first-child{min-width:95px}.acts th:last-child{min-width:70px}}
 .pdfx .stack thead{display:table-header-group}.pdfx .stack tr{display:table-row;padding:0;border:0}.pdfx .stack td{display:table-cell;padding:6px 8px;border-bottom:1px solid #e3e6ee;text-align:start}.pdfx .stack td::before{content:none}.pdfx table{font-size:13.5px}.pdfx .cover.full{min-height:1123px;border-radius:0;margin:0}.pdfx .cert{min-height:1031px;margin:0}.pdfx.pages .pg{border:0;margin:0;padding:0}.pdfx.pages .pg.nb{margin-top:22px}.pdfx .kv{grid-template-columns:repeat(2,minmax(0,1fr))}.pdfx .kv div:nth-child(odd){border-inline-end:1px solid #e8eaf0}.pdfx .stack td:empty{display:table-cell}
 .toc a{color:inherit;text-decoration:none;display:flex;gap:10px;align-items:center;width:100%}.toc a:hover,.toc a:focus-visible{color:#B4786C}.paper section.pg{scroll-margin-top:90px}
 @media screen{.sbr .paper:not(.pdfx):not([data-th=mint]):not([data-th=sun]) .cover{box-shadow:inset 0 0 0 999px var(--cb)}.sbr .tabs button[aria-pressed=true],.sbr .seg .btn[aria-pressed=true],.sbr .wl a{box-shadow:inset 0 0 0 999px #B4786C}}
@@ -4017,7 +4018,7 @@ function renderPv(){
    if(s.date){cols=['اليوم','التاريخ','النشاط','المسؤول'];body=rows.map(r=>{const n=parseInt(r[0])||0;const d=start&&n?addSchool(start,n):null;return '<tr><td>'+esc(r[0])+'</td><td>'+(d?esc(fd(d))+'<br><small>'+esc(fh(d))+'</small>':'—')+'</td><td>'+sub(r[1])+'</td><td>'+sub(r[2])+'</td></tr>'}).join('')}
    else if(s.cost){cols=['البند','الكمية','سعر الوحدة','الإجمالي'];let t=0;body=rows.map(r=>{const v=num(r[1])*num(r[2]);t+=v;return '<tr><td>'+sub(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+money(v)+'</td></tr>'}).join('');foot='<tfoot><tr><td colspan="3">إجمالي التكلفة التقديرية</td><td>'+money(t)+'</td></tr></tfoot>'}
    else body=rows.map(r=>'<tr>'+r.map(c=>'<td>'+sub(c)+'</td>').join('')+'</tr>').join('');
-   b=rows.length?'<div class="tw"><table class="'+(cols.length>2?'stack':'')+'"><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>'+foot+'</table></div>':'<p class="empty">لم يُكتب بعد.</p>';
+   b=rows.length?'<div class="tw"><table class="'+(cols.length>2?'stack':'')+(cols[0]==='النشاط'?' acts':'')+'"><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>'+foot+'</table></div>':'<p class="empty">لم يُكتب بعد.</p>';
    if(s.after&&s.after.trim())b+='<p>'+sub(s.after)+'</p>';
   }
   const qs=qr(s.link);
