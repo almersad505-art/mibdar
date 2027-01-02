@@ -2,9 +2,11 @@
 const { test, expect, full, PEOPLE, who, become, visibleKeys, allKeys } = require('../lib/site');
 const { layoutFaults, textFaults } = require('../lib/screen');
 
-// قوالب بين منسوبي المدرسة، ما فيها طلاب. («رصد دقيق» للإداري يذكر الطلاب، فما هو منها)
-const STAFF = ['qiyam', 'zad', 'newstaff', 'archive', 'waai', 'bareed'];
-const ADMIN = ['attend', 'newstaff', 'archive', 'waai', 'bareed', 'zad', 'warm', 'qiyam', 'blank'];
+// قوالب بين منسوبي المدرسة، ما فيها طلاب. («رصد دقيق» و«طريقنا آمن» للإداري يذكرون الطلاب، فما هم منها)
+const STAFF = ['qiyam', 'zad', 'ready', 'sbuild', 'sfix', 'swater', 'swc', 'sohda', 'newstaff', 'archive', 'waai', 'bareed'];
+// مجموعات المبنى مسؤوليتها على الإداري، فما تظهر لغيره (طلب خالد، 1 يناير)
+const SAFETY_ADMIN = ['sbuild', 'sfix', 'sevac', 'swater', 'swc', 'sohda'];
+const ADMIN = ['attend', 'newstaff', 'archive', 'waai', 'bareed', 'zad', 'warm', 'qiyam', 'ready', 'sbuild', 'sevac', 'sfix', 'swater', 'swc', 'sohda', 'blank'];
 
 for (const p of PEOPLE) {
   test(`${who(p)}: كل القوالب`, async ({ open }) => {
@@ -36,9 +38,10 @@ test('كل قالب يظهر لصفة وحدة على الأقل، والإدا�
     const keys = await visibleKeys(page);
     keys.forEach(k => seen.add(k));
     if (p.role === 'إداري') expect(keys.filter(k => !ADMIN.includes(k)), who(p)).toEqual([]);
+    expect(SAFETY_ADMIN.filter(k => keys.includes(k)), who(p)).toEqual(p.role === 'إداري' ? SAFETY_ADMIN : []);
   }
   expect(allKeys(html).filter(k => !seen.has(k))).toEqual([]);
-  expect(seen.size).toBeGreaterThanOrEqual(51);
+  expect(seen.size).toBeGreaterThanOrEqual(60);
 });
 
 for (const colorScheme of ['light', 'dark']) {
@@ -92,5 +95,62 @@ test('الإداري والمساعد والسكرتير: جداراتهم وت�
     faults.push(...bad.map(x => `${role} ${x}`));
   }
   expect(faults).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('خطابات متابعة البلاغ: تظهر لقوالب المبنى، وتتعبى، وينزل ملفها ورقة وحدة، ومعها ورقة متى نخلي', async ({ open }) => {
+  const { page, errors } = await open({ html: await full() }), box = page.locator('#flbox'), out = page.locator('#fl-out');
+  const pick = async k => { await page.evaluate(k => document.querySelector(`#tpl [data-k="${k}"]`).click(), k); await page.waitForTimeout(50); };
+  await become(page, { role: 'إداري', gen: 'f', students: 'f' });
+  await pick('ready');
+  await expect(box).toBeHidden();
+  await expect(page.locator('#gobox')).toBeHidden();
+  await expect(page.locator('#evfbox')).toBeHidden();
+  for (const [k, kind] of [['sbuild', 'r'], ['sfix', 'r'], ['sevac', 'x']]) {
+    await pick(k);
+    await expect(box).toBeVisible();
+    await expect(page.locator('#fl-k')).toHaveValue(kind);
+    await expect(page.locator('#evfbox')).toBeVisible({ visible: k === 'sevac' });
+  }
+  await pick('sbuild');
+  await page.evaluate(() => { document.getElementById('flbox').open = true; });
+  await page.locator('#fl-k').selectOption('u');
+  await page.locator('#fl-n').fill('45821');
+  await page.locator('#fl-a').fill('2027-01-03');
+  await expect(out).toHaveValue(/البلاغ رقم 45821 بتاريخ [^\n]*3 يناير 2027م/);
+  await expect(out).toHaveValue(/نحو 500 شخص/);
+  for (const k of ['r', 'u', 'e', 'x', 's', 'go', 'ev']) {
+    if (k === 'ev') { // نماذج الإخلاء: خمس أوراق، ولا ورقة يتعدى كلامها سطر المصدر في آخرها
+      await pick('sevac');
+      await page.evaluate(() => { document.getElementById('evfbox').open = true; document.getElementById('ev-t').open = true; });
+      await page.locator('#ev-n0').fill('نورة بنت عبدالرحمن القحطاني');
+      for (const n of ['1', '2', '3', '4', '0']) {
+        await page.locator('#ev-k').selectOption(n);
+        await expect.poll(() => page.evaluate(() => +document.getElementById('ev-pv').dataset.end), n).toBeLessThan(286);
+      }
+    } else if (k !== 'go') await page.locator('#fl-k').selectOption(k);
+    else { // ورقة «متى نخلي ومتى نبقى»: ما يتعدى كلامها سطر المصدر في آخر الورقة
+      await page.evaluate(() => { document.getElementById('gobox').open = true; });
+      await page.locator('#go-a').fill('الساحة الشمالية');
+      await expect.poll(() => page.evaluate(() => +document.getElementById('go-pv').dataset.end)).toBeLessThan(286);
+    }
+    expect(await layoutFaults(page), k).toEqual([]);
+    const btn = page.locator(k === 'go' ? '#go-go' : k === 'ev' ? '#ev-go' : '#fl-go');
+    // الجوال: الضغطة الأولى تجهّز الملف والثانية تنزّله أو تفتح المشاركة
+    await page.evaluate(() => {
+      window.__fl = null;
+      navigator.canShare = () => true;
+      navigator.share = async ({ files: [f] }) => { window.__fl = f; };
+      URL.createObjectURL = b => { window.__fl = b; return '#'; };
+    });
+    await btn.click();
+    await expect(btn).toHaveText('الملف جاهز، اضغط لتنزيله', { timeout: 30000 });
+    await btn.click();
+    await page.waitForFunction(() => window.__fl);
+    const pdf = Buffer.from(await page.evaluate(async () => [...new Uint8Array(await window.__fl.arrayBuffer())]));
+    if (process.env.MIBDAR_LETTERS) require('fs').writeFileSync(`${process.env.MIBDAR_LETTERS}/${k}.pdf`, pdf);
+    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(pdf.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(k === 'ev' ? 5 : 1);
+  }
   expect(errors).toEqual([]);
 });
