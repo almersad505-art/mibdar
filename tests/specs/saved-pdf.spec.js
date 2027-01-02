@@ -7,7 +7,7 @@ const PAGE = 1123;
 /** يبني كل ملف بدون رسم الصور، ويرجّع ارتفاع كل صفحة: سريع لكل القوالب */
 const measure = (page, keys, layout) => page.evaluate(async ({ keys, layout }) => {
   let pages = [];
-  window.html2canvas = async g => { pages.push({ h: Math.round(g.getBoundingClientRect().height), text: g.textContent.length, toc: !!g.querySelector('.toc') && ![...g.querySelectorAll('.toc a')].every(a => /ص \d/.test(a.textContent)) }); const c = document.createElement('canvas'); c.width = c.height = 8; return c; };
+  window.html2canvas = async g => { pages.push({ h: Math.round(g.getBoundingClientRect().height), text: g.textContent.length, secs: [...g.querySelectorAll('section.pg')].map(e => e.id + ':' + Math.round(e.getBoundingClientRect().height)).join(' '), acts: [...g.querySelectorAll('thead tr')].filter(t => t.cells.length === 3 && t.cells[0].textContent === 'النشاط').map(t => Math.round(t.cells[0].getBoundingClientRect().width)), toc: !!g.querySelector('.toc') && ![...g.querySelectorAll('.toc a')].every(a => /ص \d/.test(a.textContent)) }); const c = document.createElement('canvas'); c.width = c.height = 8; return c; };
   HTMLAnchorElement.prototype.click = () => {}; window.mbRate = null;
   const out = {};
   for (const k of keys) for (const o of ['plan', 'certs']) {
@@ -39,6 +39,27 @@ for (const p of [{ role: 'معلم', gen: 'f', students: 'f' }, { role: 'معل�
     expect(errors).toEqual([]);
   });
 }
+
+// آيفون حقيقي (2 يناير 2027): سفاري ضيّق عمود «النشاط»، فطال الجدول وطلعت خطة الإخلاء 7 صفحات بدل 6
+test('جدول الأنشطة: عمود النشاط ما يضيق، وخطة الإخلاء 6 صفحات', async ({ open }) => {
+  const { page, errors } = await open({ html: await full() });
+  await become(page, { role: 'إداري', gen: 'f', students: 'f' });
+  const keys = ['sevac', 'sbuild', 'sfix', 'swater', 'warm'];
+  // الاسم مع العائلة يضيّق الجداول أكثر، فنفحص به كذلك
+  await page.evaluate(() => { const i = document.getElementById('f-teacher'); i.value = 'عبدالرحمن القحطاني'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+  const long = await measure(page, ['sevac'], 'pages');
+  expect(long['sevac plan'].pages.length, long['sevac plan'].pages.map(p => p.secs).join(' | ')).toBe(6);
+  await page.evaluate(() => { const i = document.getElementById('f-teacher'); i.value = 'نورة'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+  const r = await measure(page, keys, 'pages');
+  const tall = r['sevac plan'].pages.map(p => p.secs).join(' | '); // طول كل قسم، ليبان وين الزيادة إذا فشل
+  expect(r['sevac plan'].pages.length, tall).toBe(6);
+  for (const k of keys) {
+    const w = r[k + ' plan'].pages.flatMap(p => p.acts);
+    expect(w.length, k).toBeGreaterThan(0);
+    for (const x of w) expect(x, k).toBeGreaterThanOrEqual(80);
+  }
+  expect(errors).toEqual([]);
+});
 
 /** يحفظ مثل المستخدم: لمسة تجهّز ولمسة تنزّل */
 async function save(page) {
