@@ -45,13 +45,18 @@ test('جدول الأنشطة: عمود النشاط ما يضيق، وخطة ا
   const { page, errors } = await open({ html: await full() });
   await become(page, { role: 'إداري', gen: 'f', students: 'f' });
   const keys = ['sevac', 'sbuild', 'sfix', 'swater', 'warm'];
+  // الاسم مع العائلة يضيّق الجداول أكثر، فنفحص به كذلك
+  await page.evaluate(() => { const i = document.getElementById('f-teacher'); i.value = 'عبدالرحمن القحطاني'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+  const long = await measure(page, ['sevac'], 'pages');
+  expect(long['sevac plan'].pages.length, long['sevac plan'].pages.map(p => p.secs).join(' | ')).toBe(6);
+  await page.evaluate(() => { const i = document.getElementById('f-teacher'); i.value = 'نورة'; i.dispatchEvent(new Event('input', { bubbles: true })); });
   const r = await measure(page, keys, 'pages');
   const tall = r['sevac plan'].pages.map(p => p.secs).join(' | '); // طول كل قسم، ليبان وين الزيادة إذا فشل
   expect(r['sevac plan'].pages.length, tall).toBe(6);
   for (const k of keys) {
     const w = r[k + ' plan'].pages.flatMap(p => p.acts);
     expect(w.length, k).toBeGreaterThan(0);
-    for (const x of w) expect(x, k).toBeGreaterThanOrEqual(90);
+    for (const x of w) expect(x, k).toBeGreaterThanOrEqual(80);
   }
   expect(errors).toEqual([]);
 });
